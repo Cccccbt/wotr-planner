@@ -92,6 +92,7 @@ select.tb{width:auto}
 .chip.bad{border-color:var(--red)}
 .chip.empty::before{content:"● ";color:#b0872f}
 .chip b{font-weight:500}
+.wk{font-size:12px;white-space:nowrap}.wk a{color:#7a4f1d}
 .fdl{list-style:none;padding:0;margin:4px 0 8px}.fdl li{padding:3px 0;border-bottom:1px dotted #c7b996;font-size:13.5px;line-height:1.5}.fdl b{border-left:3px solid #8a6d3b;padding-left:6px}.fdi{font-size:13px;margin:2px 0 2px 10px}.fdx summary{cursor:pointer;font-weight:bold;margin:10px 0 4px}
 .tag2{display:inline-block;background:#ece4d1;border:1px solid #c7b996;border-radius:3px;padding:1px 7px;margin:2px 3px 2px 0;font-size:13px}
 .tag2.my{border-color:#7ea3bb;color:#2f5f7d}
@@ -333,6 +334,11 @@ const PRE={
   mp:[[1,'mythic/extra-mythic-ability','ever-ready'],[2,'mf','power-attack-mythic'],[3,'mythic/extra-mythic-ability','unrelenting-assault'],[4,'mf','improved-critical-mythic']]}
 };
 
+const WK='https://pathfinderwrathoftherighteous.wiki.fextralife.com/';
+const wkUrl=n=>WK+encodeURIComponent(String(n).trim().replace(/ /g,'+')).replace(/%2B/g,'+');
+const wkSearch=n=>'https://www.google.com/search?q='+encodeURIComponent('site:pathfinderwrathoftherighteous.wiki.fextralife.com "'+String(n).replace(/\s*\(.*?\)\s*/g,' ').trim()+'"');
+const wkLinks=(n,direct=true)=>n?` <span class="wk">${direct?`<a href="${wkUrl(n)}" target="_blank" rel="noopener">查看原文</a> · `:''}<a href="${wkSearch(n)}" target="_blank" rel="noopener">${direct?'搜索':'搜索原文'}</a></span>`:'';
+const feEn=(t,k)=>t==='f'?D.feats[k]?.e:(D.fen&&D.fen[k])||D.opt[k]?.e||D.feats[k]?.e||'';
 const feDesc=(t,k)=>{const d=t==='f'?D.feats[k]?.d:(D.fd[k]||D.opt[k]?.d||D.feats[k]?.d);return d?'：'+d:''};
 // ---------- UI ----------
 let R,cur={i:0,tab:'cls',slot:0},foc=null,q='',onlyOk=false,cat='',gcol=0;
@@ -392,7 +398,7 @@ function detail(kind,k,ctx){
  if(kind==='o'&&D.opt[k]&&D.opt[k].L)extra='<h4>随等级获得</h4><ul class="req">'+D.opt[k].L.map(r=>`<li>${r.l} 级：${esc([...(r.f||[]).map(nm.feature),...(r.ft||[]).map(nm.feat),...(r.s||[]).map(s=>'选择「'+nm.selection(s)+'」')].join('、')||'—')}</li>`).join('')+'</ul>';
  let meta='';if(kind==='f'&&D.feats[k])meta=`类别：${CATZ[D.feats[k].c]||'—'}${D.feats[k].rep?' · 可多次选择':''}`;
  if(kind==='mf'&&D.mf[k]?.sel)meta='选择后额外获得：'+esc(nm.selection(D.mf[k].sel));
- return `<h2>${esc(itemName(kind,k))}</h2><div class="en">${esc(itemEn(kind,k)||'')}${meta?' · '+meta:''}</div><hr><div class="ds">${d?esc(d):'<span class="meta">暂无中文说明，可按英文名在游戏或维基中查找。</span>'}</div><h4>前置条件</h4>${reqList(itemReq(kind,k),ctx)}${extra}`;
+ return `<h2>${esc(itemName(kind,k))}</h2><div class="en">${esc(itemEn(kind,k)||'')}${meta?' · '+meta:''}${wkLinks(itemEn(kind,k),kind!=='o')}</div><hr><div class="ds">${d?esc(d):'<span class="meta">暂无中文说明，可按英文名在游戏或维基中查找。</span>'}</div><h4>前置条件</h4>${reqList(itemReq(kind,k),ctx)}${extra}`;
 }
 // ----- class page -----
 function growth(c,ak,hereN){
@@ -406,7 +412,7 @@ function growth(c,ak,hereN){
  rows.forEach((r,j)=>r.col=PAL[j%PAL.length]);
  const sel=gcol&&gcol<=max?gcol:(hereN||1);
  const tbl=`<div class="gt"><table><thead><tr><th class="lab"></th>${Array.from({length:max},(_,j)=>`<th class="c${j+1===hereN?' col':''}${j+1===sel?' sel':''}" data-gcol="${j+1}">${j+1}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td class="lab">${esc(r.z)}</td>${Array.from({length:max},(_,j)=>{const v=r.cells[j+1];return `<td class="c${j+1===hereN?' col':''}${j+1===sel?' sel':''}" data-gcol="${j+1}"${v?` title="${esc(v.join('、'))}"`:''}>${v?`<span class="ic" style="--c:${r.col}"></span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
- const fdl=(rows[0].ks||{})[sel]||[];const feL=fdl.length?`<ul class="fdl">${fdl.map(([t,k])=>`<li><b style="border-color:${rows[0].col}">${esc(t==='fe'?nm.feature(k):nm.feat(k))}</b>${esc(feDesc(t,k))}</li>`).join('')}</ul>`:'';
+ const fdl=(rows[0].ks||{})[sel]||[];const feL=fdl.length?`<ul class="fdl">${fdl.map(([t,k])=>`<li><b style="border-color:${rows[0].col}">${esc(t==='fe'?nm.feature(k):nm.feat(k))}</b>${esc(feDesc(t,k))}${wkLinks(feEn(t,k),t==='f')}</li>`).join('')}</ul>`:'';
  const got=[feL,...rows.slice(1).filter(r=>r.cells[sel]).flatMap(r=>r.cells[sel].map(t=>`<span class="tag2" style="border-color:${r.col}">${esc(t)}</span>`))];
  return tbl+`<div class="leg">${rows.map(r=>`<span><span class="ic" style="--c:${r.col}"></span>${esc(r.z)}</span>`).join('')}</div><h4>${C.z} ${sel} 级获得${sel===hereN?'（就是这一级）':''}</h4><div>${got.join('')||'<span class="meta">无</span>'}</div>`;
 }
@@ -419,7 +425,7 @@ function pageCls(){
  const show=foc&&D.cls[foc]?foc:c;
  let right=`<p class="meta" style="margin-top:40px;text-align:center">从左侧选择这一级要提升的职业。<br>灰色的职业不满足条件（阵营、进阶条件或已满级），点它只能查看。</p>`;
  if(show){const C=D.cls[show],ak=S.arch[show],A=ak&&D.arch[ak];const w=show===c?x.cw:clsOk(show,ctx);
-  right=`${w.length?`<p class="warn">${show===c?'这一级的职业不满足条件：':'不满足条件，不能选择：'}${esc(w.join('；'))}</p>`:''}<h2>${esc(C.z)}${A?' / '+esc(A.z):''}</h2><div class="en">${esc(C.e)}${A?' / '+esc(A.e):''}${C.p?' · 进阶职业':''}</div>
+  right=`${w.length?`<p class="warn">${show===c?'这一级的职业不满足条件：':'不满足条件，不能选择：'}${esc(w.join('；'))}</p>`:''}<h2>${esc(C.z)}${A?' / '+esc(A.z):''}</h2><div class="en">${esc(C.e)}${A?' / '+esc(A.e):''}${C.p?' · 进阶职业':''}${wkLinks(C.e)}${A?wkLinks(A.e):''}</div>
   <div class="ds">${esc(C.d)}${A?`<br><b>子职：</b>${esc(A.d)}`:''}</div>
   <div class="meta">生命骰 d${C.hd} · 基础攻击 ${({Full:'高（=等级）',ThreeQuarters:'中（3/4）',Half:'低（1/2）'})[(A&&A.bab)||C.bab]} · 豁免 强韧${((A&&A.fort)||C.sv[0])==='Good'?'好':'差'} 反射${((A&&A.reflex)||C.sv[1])==='Good'?'好':'差'} 意志${((A&&A.will)||C.sv[2])==='Good'?'好':'差'} · 每级技能点 ${(A&&A.skill_points)||C.sk}+智力${C.cs&&C.cs.length?' · 本职技能：'+C.cs.map(s=>SKZ[s]||s).join('、'):''}</div>
   ${C.r&&C.r.length?`<h4>${C.p?'进阶条件':'职业条件'}</h4>${reqList(C.r,ctx)}`:''}<hr><h4>职业成长表</h4>${growth(show,ak,show===c?x.n:(ctx.cls[show]||0)+1)}`}
@@ -442,7 +448,7 @@ function pageAttr(){
  const i=cur.i,x=R.L[i],race=D.races[S.race],RM=raceMods();
  if(i===0){const left=ptsLeft();const subs=Object.entries(D.sub).filter(([k,s])=>s.r===S.race);const SR=S.sub&&D.sub[S.sub]&&D.sub[S.sub].r===S.race?D.sub[S.sub]:null;const B=S.bg&&D.bg[S.bg];const fm=m=>Object.entries(m).map(([a,v])=>a==='any'?'任选一项 +'+v:ABZ[a]+(v>0?' +':' ')+v).join('，');
   return `<div class="pg"><div class="box"><h3>选择种族</h3><div class="lst">${Object.entries(D.races).map(([k,r])=>`<button class="li${k===S.race?' on':''}" data-race="${k}">${esc(r.z)}</button>`).join('')}</div></div>
-  <div class="det"><h2>${esc(race.z)}</h2><div class="en">${esc(race.e)}</div><div class="ds">${esc(race.d)}</div>
+  <div class="det"><h2>${esc(race.z)}</h2><div class="en">${esc(race.e)}${wkLinks(race.e)}</div><div class="ds">${esc(race.d)}</div>
   ${subs.length?`<h4>血统</h4><div class="chips"><button class="chip${!SR?' on':''}" data-sub="">标准${esc(race.z)}</button>${subs.map(([k,s])=>`<button class="chip${S.sub===k?' on':''}" data-sub="${k}">${esc(s.z)}</button>`).join('')}</div><p class="meta">${SR?esc(SR.e)+' · ':''}属性调整：${fm(RM)}${SR&&Object.keys(SR.sk).length?' · 技能：'+Object.entries(SR.sk).map(([k,v])=>(SKZ[k]||k)+' +'+v).join('，'):''}${SR&&SR.w.length?' · 擅长武器：'+SR.w.join('、'):''}</p>`:''}
   <h4>背景</h4><select id="bg" style="background:#f2ebdb;border:1px solid var(--pl);border-radius:3px;padding:4px 6px;color:var(--ink);width:100%"><option value="">未选背景</option>${Object.entries(D.bg).sort((a,b)=>a[1].g.localeCompare(b[1].g,'zh')).map(([k,b])=>`<option value="${k}"${k===S.bg?' selected':''}>${esc(b.g)} · ${esc(b.z)}</option>`).join('')}</select>${B?`<p class="meta">${esc(B.e)} · 本职技能：${B.cs.map(s=>SKZ[s]||s).join('、')||'—'}${B.w.length?' · 擅长武器：'+B.w.join('、'):''}${B.ft.length?' · 获得：'+B.ft.map(nm.feat).join('、'):''}</p>`:''}
   ${RM.any?`<label class="meta">种族 +2 加在 <select id="flex" style="background:#f2ebdb;border:1px solid var(--pl);border-radius:3px;padding:3px 6px;color:var(--ink)">${AB.map(a=>`<option value="${a}"${a===S.flex?' selected':''}>${ABZ[a]}</option>`).join('')}</select></label>`:''}
@@ -525,7 +531,7 @@ function pageSpell(){
  const f=foc&&D.sp[foc]?foc:'';
  const list=items.map(x=>{const known=all||x.l!==undefined;const can=!all&&(x.l===i||(x.l===undefined&&!full));return `<button class="li${known?' on':''}${!known&&!can?' no':''}" data-sp="${x.s}"${can?'':' data-no="1"'}${x.s===f?' style="outline:2px solid var(--on2)"':''}><span class="tag">${all?'':x.l!==undefined?(x.l===i?'本级学会':'第'+(x.l+1)+'级'):x.later!==null?'第'+(x.later+1)+'级':''}${x.tag?' · '+x.tag:''}</span>${esc(x.z)}<small>${esc(x.e)}</small></button>`}).join('');
  const modeTxt={all:'预备型神术施法者：法表上的法术全部可用，每天自行准备。',free:'用法术书或配方学习：法术数量不设上限（游戏里可抄写卷轴）。',known:'自发施法者：每环能学会的法术数有上限，满了就不能再选；只能取消本级学会的法术。',myth:'神话法术书：法术环位随神话阶位提升，数量不检查。'}[bk.mode];
- const det=f?(()=>{const p=D.sp[f];return `<h2>${esc(p.z)}</h2><div class="en">${esc(p.e)} · ${esc(p.s)}${p.ds.length?' · '+p.ds.map(esc).join('、'):''}</div><hr><div class="ds">${esc(p.d)}</div><table class="t"><tr><td>施法时间</td><td>${esc(p.ct)}</td></tr><tr><td>距离/范围</td><td>${esc(p.t||'—')}</td></tr><tr><td>持续时间</td><td>${esc(p.du)}</td></tr><tr><td>豁免</td><td>${esc(p.sv||'—')}</td></tr><tr><td>法术抗力</td><td>${p.sr?'适用':'不适用'}</td></tr></table>`})():`<p class="meta" style="margin-top:30px;text-align:center">点左侧法术查看说明并学会它。</p>`;
+ const det=f?(()=>{const p=D.sp[f];return `<h2>${esc(p.z)}</h2><div class="en">${esc(p.e)} · ${esc(p.s)}${p.ds.length?' · '+p.ds.map(esc).join('、'):''}${wkLinks(p.e)}</div><hr><div class="ds">${esc(p.d)}</div><table class="t"><tr><td>施法时间</td><td>${esc(p.ct)}</td></tr><tr><td>距离/范围</td><td>${esc(p.t||'—')}</td></tr><tr><td>持续时间</td><td>${esc(p.du)}</td></tr><tr><td>豁免</td><td>${esc(p.sv||'—')}</td></tr><tr><td>法术抗力</td><td>${p.sr?'适用':'不适用'}</td></tr></table>`})():`<p class="meta" style="margin-top:30px;text-align:center">点左侧法术查看说明并学会它。</p>`;
  return chips+`<div class="pg"><div class="box"><h3>${esc(bk.z)}</h3><div class="flt">${levels.map(l=>`<button class="chip${l===spl?' on':''}" data-spl="${l}">${l} 环${lim(l)!==null?` ${cntAt(l)}/${lim(l)}`:bk.mode!=='all'&&l>0?` ${cntAt(l)}`:''}</button>`).join('')}</div><div class="lst">${list||'<p class="meta" style="padding:10px">这一环没有法术</p>'}</div></div>
  <div class="det"><p class="meta" style="margin-top:0">${bk.key.startsWith('p:')?'神话法术书的施法者等级按 2×神话阶位计。':`施法者等级 ${bk.cl}（职业 ${bk.cl-bk.ex}${bk.ex?' + 进阶职业 '+bk.ex:''}）`}${(()=>{const B=bonuses(R.ctx);return (B.spen?` · 法术穿透 +${B.spen}`:'')+(B.conc?` · 专注 +${B.conc}`:'')+(B.dc.length?' · DC：'+B.dc.join('，'):'')})()}</p><p class="meta">${modeTxt}${full?' <b class="warn">这一环已满。</b>':''}</p>${det}</div></div>`;
 }
@@ -559,7 +565,7 @@ function pathPicker(n){
  const list=Object.entries(D.paths).filter(([k,p])=>n===1?p.sw==null:p.sw!=null);
  const curv=n===1?S.path:S.path2;const f=foc&&D.paths[foc]?foc:curv;const P=f&&D.paths[f];
  return `<div class="pg"><div class="box"><h3>${n===1?'神话道途':'后期转入'}</h3><div class="lst">${n===2?`<button class="li${!S.path2?' on':''}" data-path2="">不转入</button>`:''}${list.map(([k,p])=>`<button class="li${curv===k?' on':''}" data-path${n===2?'2':''}="${k}">${esc(p.z)}<small>${esc(p.e)}${p.sw!=null?' · 从第 '+(p.sw+1)+' 阶起':''}</small></button>`).join('')}</div></div>
- <div class="det">${P?`<h2>${esc(P.z)}</h2><div class="en">${esc(P.e)}</div><div class="ds">${esc(P.d)}</div><hr><h4>各阶获得</h4><ul class="req">${P.R.map(r=>`<li>${r.l} 阶：${esc(r.s.map(s=>'选择「'+nm.selection(s)+'」').join('、'))}${r.f.map(k=>`<div class="fdi"><b>${esc(nm.feature(k))}</b>${esc(feDesc('fe',k))}</div>`).join('')}</li>`).join('')||'<li>—</li>'}</ul>`:'<p class="meta" style="margin-top:40px;text-align:center">选择一条神话道途。</p>'}
+ <div class="det">${P?`<h2>${esc(P.z)}</h2><div class="en">${esc(P.e)}${wkLinks(P.e)}</div><div class="ds">${esc(P.d)}</div><hr><h4>各阶获得</h4><ul class="req">${P.R.map(r=>`<li>${r.l} 阶：${esc(r.s.map(s=>'选择「'+nm.selection(s)+'」').join('、'))}${r.f.map(k=>`<div class="fdi"><b>${esc(nm.feature(k))}</b>${esc(feDesc('fe',k))}${wkLinks(feEn('fe',k),false)}</div>`).join('')}</li>`).join('')||'<li>—</li>'}</ul>`:'<p class="meta" style="margin-top:40px;text-align:center">选择一条神话道途。</p>'}
  <p class="meta">每阶还有一项通用选择：奇数阶神话能力，偶数阶神话专长。游戏里道途和转入受剧情条件限制，这里不检查。</p></div></div>`;
 }
 // ----- summary -----
@@ -581,7 +587,7 @@ function pageSum(){
  <h4>技能</h4><table class="t"><tr><th>技能</th><th class="n">等级</th><th class="n">属性</th><th class="n">本职</th><th class="n">加值</th><th class="n">合计</th></tr>${skT}</table>
  <h4>专长与能力带来的加值</h4>${BN.src.length?`<ul style="padding-left:18px;margin:0">${BN.src.map(([a,b])=>`<li><b>${esc(a)}</b>：${esc(b)}</li>`).join('')}</ul>`:'<p class="meta">无</p>'}${BN.spen||BN.conc||BN.dc.length?`<p class="meta">法术穿透 ${sg(BN.spen)} · 专注 ${sg(BN.conc)}${BN.dc.length?' · '+BN.dc.join('，'):''}</p>`:''}
  <h4>专长</h4><div>${tags(s=>s.kind==='f')}</div><h4>职业能力</h4><div>${tags(s=>s.kind==='o')}</div><h4>神话</h4><div>${tags(s=>s.kind==='ma'||s.kind==='mf')}</div>
- <details class="fdx"><summary>职业特性一览（${Object.keys(ctx.fc||{}).length} 项，点开看说明）</summary><ul class="fdl">${Object.keys(ctx.fc||{}).map(k=>`<li><b>${esc(nm.feature(k))}${ctx.fc[k]>1?' ×'+ctx.fc[k]:''}</b>${esc(feDesc('fe',k))}</li>`).join('')}</ul></details>
+ <details class="fdx"><summary>职业特性一览（${Object.keys(ctx.fc||{}).length} 项，点开看说明）</summary><ul class="fdl">${Object.keys(ctx.fc||{}).map(k=>`<li><b>${esc(nm.feature(k))}${ctx.fc[k]>1?' ×'+ctx.fc[k]:''}</b>${esc(feDesc('fe',k))}${wkLinks(feEn('fe',k),false)}</li>`).join('')}</ul></details>
  ${books(19).filter(b=>b.mode!=='all').map(b=>{const L=learned(b,19);const ks=Object.keys(L).sort((x,y)=>b.ent.get(x)[0]-b.ent.get(y)[0]);return `<h4>${esc(b.z)}</h4><div>${ks.map(s=>`<span class="tag2">${b.ent.get(s)[0]}环 ${esc(D.sp[s].z)}</span>`).join('')||'<span class="meta">未学法术</span>'}</div>`}).join('')}
  <h4>检查</h4>${warns.length?`<ul style="padding-left:18px;margin:0">${warns.slice(0,16).map(w=>`<li class="warn">${esc(w)}</li>`).join('')}${warns.length>16?`<li class="meta">…另有 ${warns.length-16} 条</li>`:''}</ul>`:'<p style="color:var(--ok);margin:0">没有发现前置条件问题。</p>'}
  <p class="meta">生命值按 1 级满骰、之后每级平均估算，不含神话生命值和装备。</p></div>
