@@ -209,7 +209,7 @@ function ev(c,ctx){
   case 'atleast':return c[2].filter(f=>has(ctx,f[0],f[1])).length>=c[1];
   case 'caster':return (c[1]==='Arcane'?ctx.spA:ctx.spD)>0;
   case 'casterlv':return (c[1]==='Arcane'?ctx.spA:ctx.spD)>=c[2];
-  case 'al':return c[1].includes(S.al);
+  case 'al':return [].concat(c[1]).includes(S.al);
  }
  return true;
 }
@@ -231,7 +231,7 @@ function txt(c){
   case 'atleast':return '至少 '+c[1]+' 项：'+c[2].map(f=>txt(['has',f[0],f[1]])).join(' / ');
   case 'caster':return '能施放'+(c[1]==='Arcane'?'奥术':'神术')+'法术';
   case 'casterlv':return '能施放 '+c[2]+' 环'+(c[1]==='Arcane'?'奥术':'神术')+'法术';
-  case 'al':return '阵营：'+c[1].map(a=>ALZ[a]).join(' / ');
+  case 'al':return '阵营：'+[].concat(c[1]).map(a=>ALZ[a]).join(' / ');
  }
  return '';
 }
