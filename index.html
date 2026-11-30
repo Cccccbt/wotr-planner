@@ -92,6 +92,7 @@ select.tb{width:auto}
 .chip.bad{border-color:var(--red)}
 .chip.empty::before{content:"● ";color:#b0872f}
 .chip b{font-weight:500}
+.fdl{list-style:none;padding:0;margin:4px 0 8px}.fdl li{padding:3px 0;border-bottom:1px dotted #c7b996;font-size:13.5px;line-height:1.5}.fdl b{border-left:3px solid #8a6d3b;padding-left:6px}.fdi{font-size:13px;margin:2px 0 2px 10px}.fdx summary{cursor:pointer;font-weight:bold;margin:10px 0 4px}
 .tag2{display:inline-block;background:#ece4d1;border:1px solid #c7b996;border-radius:3px;padding:1px 7px;margin:2px 3px 2px 0;font-size:13px}
 .tag2.my{border-color:#7ea3bb;color:#2f5f7d}
 .tag2.bad{border-color:var(--red);color:var(--red)}
@@ -144,7 +145,7 @@ textarea{width:100%;min-height:140px;background:#f2ebdb;color:var(--ink);border:
   <button class="ab main" id="bDone">完成本级 →</button>
  </div>
  <footer>
-  <p>数据：游戏机制数据来自 <a href="https://github.com/ViniciusAtaide/wotr-planner">ViniciusAtaide/wotr-planner</a> 整理的开放游戏内容（OGL 1.0a）；法术的中文简述、阵营和神祇名为本工具自写，道途法术与合书规则为近似处理。部分专长中文名与效果文字参考 <a href="https://github.com/ZJUZBW/Wotr-AofF">aaathl 的全专长整理</a>。其余中文名和说明为本工具翻译，可能与游戏汉化不同。职业特性和天赋选项暂只有名称。不含游戏美术素材，与 Owlcat Games、Paizo 无关。</p>
+  <p>数据：游戏机制数据来自 <a href="https://github.com/ViniciusAtaide/wotr-planner">ViniciusAtaide/wotr-planner</a> 整理的开放游戏内容（OGL 1.0a）；法术的中文简述、阵营和神祇名为本工具自写，道途法术与合书规则为近似处理。部分专长中文名与效果文字参考 <a href="https://github.com/ZJUZBW/Wotr-AofF">aaathl 的全专长整理</a>。其余中文名和说明为本工具翻译，可能与游戏汉化不同。职业特性和天赋选项的说明为本工具自写的简述，数值细节以游戏内为准。不含游戏美术素材，与 Owlcat Games、Paizo 无关。</p>
  </footer>
 </div>
 <div id="io" hidden>
@@ -332,6 +333,7 @@ const PRE={
   mp:[[1,'mythic/extra-mythic-ability','ever-ready'],[2,'mf','power-attack-mythic'],[3,'mythic/extra-mythic-ability','unrelenting-assault'],[4,'mf','improved-critical-mythic']]}
 };
 
+const feDesc=(t,k)=>{const d=t==='f'?D.feats[k]?.d:(D.fd[k]||D.opt[k]?.d||D.feats[k]?.d);return d?'：'+d:''};
 // ---------- UI ----------
 let R,cur={i:0,tab:'cls',slot:0},foc=null,q='',onlyOk=false,cat='',gcol=0;
 const PAL=['#a8743f','#4f7a72','#5d4a7a','#8a4b3c','#4d6a8f','#7a6a2f','#6a7d3a','#8a5a7a'];
@@ -397,14 +399,15 @@ function growth(c,ak,hereN){
  const C=D.cls[c];const max=Math.max(...C.L.map(r=>r.l),C.p?10:20);
  const rows=[{k:'fe',z:'职业特性',cells:{}}],idx={};let prevSp=0;
  for(let n=1;n<=max;n++){const {row}=clsRow(c,n,ak);
-  const fe=[...(row.f||[]).map(nm.feature),...(row.ft||[]).map(nm.feat)];if(fe.length)rows[0].cells[n]=fe;
+  const fe=[...(row.f||[]).map(nm.feature),...(row.ft||[]).map(nm.feat)];if(fe.length){rows[0].cells[n]=fe;(rows[0].ks=rows[0].ks||{})[n]=[...(row.f||[]).map(k=>['fe',k]),...(row.ft||[]).map(k=>['f',k])]}
   (row.s||[]).forEach(s=>{if(idx[s]===undefined){idx[s]=rows.length;rows.push({k:s,z:nm.selection(s),cells:{}})}(rows[idx[s]].cells[n]=rows[idx[s]].cells[n]||[]).push('选择：'+nm.selection(s))});
   if(row.sp&&row.sp>prevSp){if(idx.sp===undefined){idx.sp=rows.length;rows.push({k:'sp',z:'法术环',cells:{}})}rows[idx.sp].cells[n]=[`可施放 ${row.sp} 环${row.sa==='D'?'神术':'奥术'}法术`];prevSp=row.sp}
  }
  rows.forEach((r,j)=>r.col=PAL[j%PAL.length]);
  const sel=gcol&&gcol<=max?gcol:(hereN||1);
  const tbl=`<div class="gt"><table><thead><tr><th class="lab"></th>${Array.from({length:max},(_,j)=>`<th class="c${j+1===hereN?' col':''}${j+1===sel?' sel':''}" data-gcol="${j+1}">${j+1}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td class="lab">${esc(r.z)}</td>${Array.from({length:max},(_,j)=>{const v=r.cells[j+1];return `<td class="c${j+1===hereN?' col':''}${j+1===sel?' sel':''}" data-gcol="${j+1}"${v?` title="${esc(v.join('、'))}"`:''}>${v?`<span class="ic" style="--c:${r.col}"></span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
- const got=rows.filter(r=>r.cells[sel]).flatMap(r=>r.cells[sel].map(t=>`<span class="tag2" style="border-color:${r.col}">${esc(t)}</span>`));
+ const fdl=(rows[0].ks||{})[sel]||[];const feL=fdl.length?`<ul class="fdl">${fdl.map(([t,k])=>`<li><b style="border-color:${rows[0].col}">${esc(t==='fe'?nm.feature(k):nm.feat(k))}</b>${esc(feDesc(t,k))}</li>`).join('')}</ul>`:'';
+ const got=[feL,...rows.slice(1).filter(r=>r.cells[sel]).flatMap(r=>r.cells[sel].map(t=>`<span class="tag2" style="border-color:${r.col}">${esc(t)}</span>`))];
  return tbl+`<div class="leg">${rows.map(r=>`<span><span class="ic" style="--c:${r.col}"></span>${esc(r.z)}</span>`).join('')}</div><h4>${C.z} ${sel} 级获得${sel===hereN?'（就是这一级）':''}</h4><div>${got.join('')||'<span class="meta">无</span>'}</div>`;
 }
 function clsOk(k,ctx){const C=D.cls[k];const n=(ctx.cls[k]||0)+1,mx=Math.max(...C.L.map(r=>r.l),C.p?10:20);const w=(C.r||[]).filter(x=>!ev(x,ctx)).map(x=>'需要'+txt(x));if(n>mx)w.push('已达最高等级 '+mx);return w}
@@ -556,7 +559,7 @@ function pathPicker(n){
  const list=Object.entries(D.paths).filter(([k,p])=>n===1?p.sw==null:p.sw!=null);
  const curv=n===1?S.path:S.path2;const f=foc&&D.paths[foc]?foc:curv;const P=f&&D.paths[f];
  return `<div class="pg"><div class="box"><h3>${n===1?'神话道途':'后期转入'}</h3><div class="lst">${n===2?`<button class="li${!S.path2?' on':''}" data-path2="">不转入</button>`:''}${list.map(([k,p])=>`<button class="li${curv===k?' on':''}" data-path${n===2?'2':''}="${k}">${esc(p.z)}<small>${esc(p.e)}${p.sw!=null?' · 从第 '+(p.sw+1)+' 阶起':''}</small></button>`).join('')}</div></div>
- <div class="det">${P?`<h2>${esc(P.z)}</h2><div class="en">${esc(P.e)}</div><div class="ds">${esc(P.d)}</div><hr><h4>各阶获得</h4><ul class="req">${P.R.map(r=>`<li>${r.l} 阶：${esc([...r.f.map(nm.feature),...r.s.map(s=>'选择「'+nm.selection(s)+'」')].join('、'))}</li>`).join('')||'<li>—</li>'}</ul>`:'<p class="meta" style="margin-top:40px;text-align:center">选择一条神话道途。</p>'}
+ <div class="det">${P?`<h2>${esc(P.z)}</h2><div class="en">${esc(P.e)}</div><div class="ds">${esc(P.d)}</div><hr><h4>各阶获得</h4><ul class="req">${P.R.map(r=>`<li>${r.l} 阶：${esc(r.s.map(s=>'选择「'+nm.selection(s)+'」').join('、'))}${r.f.map(k=>`<div class="fdi"><b>${esc(nm.feature(k))}</b>${esc(feDesc('fe',k))}</div>`).join('')}</li>`).join('')||'<li>—</li>'}</ul>`:'<p class="meta" style="margin-top:40px;text-align:center">选择一条神话道途。</p>'}
  <p class="meta">每阶还有一项通用选择：奇数阶神话能力，偶数阶神话专长。游戏里道途和转入受剧情条件限制，这里不检查。</p></div></div>`;
 }
 // ----- summary -----
@@ -578,6 +581,7 @@ function pageSum(){
  <h4>技能</h4><table class="t"><tr><th>技能</th><th class="n">等级</th><th class="n">属性</th><th class="n">本职</th><th class="n">加值</th><th class="n">合计</th></tr>${skT}</table>
  <h4>专长与能力带来的加值</h4>${BN.src.length?`<ul style="padding-left:18px;margin:0">${BN.src.map(([a,b])=>`<li><b>${esc(a)}</b>：${esc(b)}</li>`).join('')}</ul>`:'<p class="meta">无</p>'}${BN.spen||BN.conc||BN.dc.length?`<p class="meta">法术穿透 ${sg(BN.spen)} · 专注 ${sg(BN.conc)}${BN.dc.length?' · '+BN.dc.join('，'):''}</p>`:''}
  <h4>专长</h4><div>${tags(s=>s.kind==='f')}</div><h4>职业能力</h4><div>${tags(s=>s.kind==='o')}</div><h4>神话</h4><div>${tags(s=>s.kind==='ma'||s.kind==='mf')}</div>
+ <details class="fdx"><summary>职业特性一览（${Object.keys(ctx.fc||{}).length} 项，点开看说明）</summary><ul class="fdl">${Object.keys(ctx.fc||{}).map(k=>`<li><b>${esc(nm.feature(k))}${ctx.fc[k]>1?' ×'+ctx.fc[k]:''}</b>${esc(feDesc('fe',k))}</li>`).join('')}</ul></details>
  ${books(19).filter(b=>b.mode!=='all').map(b=>{const L=learned(b,19);const ks=Object.keys(L).sort((x,y)=>b.ent.get(x)[0]-b.ent.get(y)[0]);return `<h4>${esc(b.z)}</h4><div>${ks.map(s=>`<span class="tag2">${b.ent.get(s)[0]}环 ${esc(D.sp[s].z)}</span>`).join('')||'<span class="meta">未学法术</span>'}</div>`}).join('')}
  <h4>检查</h4>${warns.length?`<ul style="padding-left:18px;margin:0">${warns.slice(0,16).map(w=>`<li class="warn">${esc(w)}</li>`).join('')}${warns.length>16?`<li class="meta">…另有 ${warns.length-16} 条</li>`:''}</ul>`:'<p style="color:var(--ok);margin:0">没有发现前置条件问题。</p>'}
  <p class="meta">生命值按 1 级满骰、之后每级平均估算，不含神话生命值和装备。</p></div>

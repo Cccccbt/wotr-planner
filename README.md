@@ -14,6 +14,6 @@
 - 游戏机制数据整理自 [ViniciusAtaide/wotr-planner](https://github.com/ViniciusAtaide/wotr-planner) 的游戏数据，属开放游戏内容，见 `OPEN-GAME-LICENSE.md`。
 - 部分专长中文名与效果文字参考 aaathl 的全专长整理（[ZJUZBW/Wotr-AofF](https://github.com/ZJUZBW/Wotr-AofF)）。
 - 法术中文名与简述、自发施法者已知法术数表为本工具自写/整理；道途法术与合书规则为近似处理。
-- 其他中文名和说明为本工具翻译，可能与游戏汉化不同，欢迎指正。职业特性和天赋选项目前只有名称。
+- 其他中文名和说明为本工具翻译，可能与游戏汉化不同，欢迎指正。职业特性和天赋选项的说明是本工具自写的简述，数值细节以游戏内为准。
 
 与 Owlcat Games、Paizo 无关，不含游戏美术素材。
