@@ -177,7 +177,7 @@ const nm={
 const itemName=(kind,k)=>kind==='f'?nm.feat(k):kind==='o'?nm.option(k):kind==='ma'?nm.mythicability(k):kind==='mf'?(D.mf[k]?.z||k):k;
 const itemEn=(kind,k)=>kind==='f'?D.feats[k]?.e:kind==='o'?D.opt[k]?.e:kind==='ma'?D.ma[k]?.e:kind==='mf'?D.mf[k]?.e:'';
 const itemReq=(kind,k)=>kind==='f'?D.feats[k]?.r:kind==='o'?D.opt[k]?.r:kind==='ma'?D.ma[k]?.r:kind==='mf'?D.mf[k]?.r:null;
-const itemDesc=(kind,k)=>kind==='f'?D.feats[k]?.d:kind==='ma'?D.ma[k]?.d:kind==='mf'?D.mf[k]?.d:'';
+const itemDesc=(kind,k)=>kind==='f'?D.feats[k]?.d:kind==='ma'?D.ma[k]?.d:kind==='mf'?D.mf[k]?.d:kind==='o'?D.opt[k]?.d:'';
 
 // ---------- conditions ----------
 function has(ctx,kind,k){
