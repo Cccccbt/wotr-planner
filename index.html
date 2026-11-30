@@ -166,12 +166,12 @@ const ALS=['LawfulGood','NeutralGood','ChaoticGood','LawfulNeutral','TrueNeutral
 const ALZ={LawfulGood:'守序善良',NeutralGood:'中立善良',ChaoticGood:'混乱善良',LawfulNeutral:'守序中立',TrueNeutral:'绝对中立',ChaoticNeutral:'混乱中立',LawfulEvil:'守序邪恶',NeutralEvil:'中立邪恶',ChaoticEvil:'混乱邪恶'};
 const mod=v=>Math.floor((v-10)/2),sg=n=>(n>=0?'+':'')+n;
 let D,S;
-const blank=()=>({v:2,name:'',race:'human',flex:'str',base:{str:10,dex:10,con:10,int:10,wis:10,cha:10},arch:{},lv:Array.from({length:20},()=>({c:'',p:{},a:'',sk:{}})),al:'NeutralGood',sub:'',bg:'',deity:'',merge:'',sb:{},path:'',path2:'',m:Array.from({length:10},()=>({p:{}}))});
+const blank=()=>({v:2,name:'',race:'human',flex:'str',base:{str:10,dex:10,con:10,int:10,wis:10,cha:10},arch:{},lv:Array.from({length:20},()=>({c:'',p:{},a:'',sk:{}})),al:'NeutralGood',pb:{},sub:'',bg:'',deity:'',merge:'',sb:{},path:'',path2:'',m:Array.from({length:10},()=>({p:{}}))});
 const save=()=>{try{localStorage.setItem('wotr-planner-v2',JSON.stringify(S))}catch(e){}};
 
 // ---------- names ----------
 const nm={
- feat:k=>D.feats[k]?.z||k, feature:k=>D.fe[k]||D.opt[k]?.z||D.feats[k]?.z||k, option:k=>D.opt[k]?.z||D.fe[k]||k, archetype:k=>D.arch[k]?.z||k,
+ feat:k=>D.feats[k]?.z||D.mf[k]?.z||k, feature:k=>D.fe[k]||D.opt[k]?.z||D.feats[k]?.z||k, option:k=>D.opt[k]?.z||D.fe[k]||k, archetype:k=>D.arch[k]?.z||k,
  race:k=>D.races[k]?.z||k, mythicability:k=>D.ma[k]?.z||k, selection:k=>D.sel[k]?.z||k, cls:k=>D.cls[k]?.z||k
 };
 const itemName=(kind,k)=>kind==='f'?nm.feat(k):kind==='o'?nm.option(k):kind==='ma'?nm.mythicability(k):kind==='mf'?(D.mf[k]?.z||k):k;
@@ -243,7 +243,7 @@ function newCtx(){return {feat:{},feature:new Set(),option:new Set(),arch:new Se
 function slotItems(sel){const s=D.sel[sel];if(!s)return {kind:'o',items:[]};return {kind:s.k,items:s.i,ig:s.ig}}
 function raceMods(){const sr=S.sub&&D.sub[S.sub];return sr&&sr.r===S.race&&Object.keys(sr.m).length?sr.m:D.races[S.race].m}
 function compute(stop){
- const ctx=newCtx(),L=[],optPicked=[];{const B=S.bg&&D.bg[S.bg];if(B)B.ft.forEach(f=>ctx.feat[f]=(ctx.feat[f]||0)+1)}ctx.skOn=S.lv.some(l=>l.sk&&Object.values(l.sk).some(v=>v>0));const race=D.races[S.race];
+ const ctx=newCtx(),L=[],optPicked=[];ctx.fc={};const addFe=f=>{ctx.feature.add(f);ctx.fc[f]=(ctx.fc[f]||0)+1};{const B=S.bg&&D.bg[S.bg];if(B)B.ft.forEach(f=>ctx.feat[f]=(ctx.feat[f]||0)+1)}ctx.skOn=S.lv.some(l=>l.sk&&Object.values(l.sk).some(v=>v>0));const race=D.races[S.race];
  const RM=raceMods();
  const stat=lvl=>{const o={};AB.forEach(a=>{o[a]=S.base[a]+(RM[a]||0)+(RM.any&&S.flex===a?RM.any:0)});for(let j=4;j<=lvl;j+=4){const a=S.lv[j-1].a;if(a)o[a]+=1}return o};
  const addPick=(slot,v,info)=>{
@@ -266,7 +266,7 @@ function compute(stop){
  const runSlots=(slots,store,info,tag)=>{for(let j=0;j<slots.length;j++){const s=slots[j];if(stop&&stop.tag===tag&&stop.id===s.id){stop.ctx=ctx;throw stop}const v=store[s.id];s.w=validate(s,v);s.v=v;addPick(s,v,info);if(v&&s.kind==='mf'&&D.mf[v]&&D.mf[v].sel){const x=D.sel[D.mf[v].sel];if(x)slots.splice(j+1,0,mkSlot('x'+j+':'+D.mf[v].sel,D.mf[v].sel,'神话专长赠送：'+x.z))}optGrants(slots)}};
  const optCounter=o=>{const cs=(o.o.h&&o.o.h.length?o.o.h:(D.sel[o.sel]&&D.sel[o.sel].ol)||[]);return cs.length?cs.reduce((a,c)=>a+(ctx.cls[c]||0),0):ctx.lvl};
  let curSlots=null,curFeatures=null;
- const optGrants=slots=>{for(const o of optPicked){const n=optCounter(o);for(const r of o.o.L){if(r.l>o.last&&r.l<=n){(r.f||[]).forEach(f=>{ctx.feature.add(f);curFeatures&&curFeatures.push(f)});(r.ft||[]).forEach(f=>ctx.feat[f]=(ctx.feat[f]||0)+1);(r.s||[]).forEach((s,k)=>{if(D.sel[s])slots.push(mkSlot('o:'+o.k+':'+r.l+':'+k,s,D.sel[s].z+'（'+nm.option(o.k)+'）'))})}}o.last=Math.max(o.last,n)}};
+ const optGrants=slots=>{for(const o of optPicked){const n=optCounter(o);for(const r of o.o.L){if(r.l>o.last&&r.l<=n){(r.f||[]).forEach(f=>{addFe(f);curFeatures&&curFeatures.push(f)});(r.ft||[]).forEach(f=>ctx.feat[f]=(ctx.feat[f]||0)+1);(r.s||[]).forEach((s,k)=>{if(D.sel[s])slots.push(mkSlot('o:'+o.k+':'+r.l+':'+k,s,D.sel[s].z+'（'+nm.option(o.k)+'）'))})}}o.last=Math.max(o.last,n)}};
  const mkSlot=(id,sel,label)=>{const x=slotItems(sel);return {id,sel,label:label||D.sel[sel]?.z||sel,kind:x.kind,items:x.items,ig:x.ig}};
  const mythAt={};D.prog.forEach((cl,r)=>{(mythAt[cl]=mythAt[cl]||[]).push(r+1)});
  const pathFor=r=>{const p2=S.path2&&D.paths[S.path2];if(p2&&r>p2.sw)return S.path2;return S.path};
@@ -281,7 +281,7 @@ function compute(stop){
    {const C0=D.cls[c],n0=(ctx.cls[c]||0)+1,mx=Math.max(...C0.L.map(r=>r.l),C0.p?10:20);info.cw=(C0.r||[]).filter(x=>!ev(x,ctx)).map(x=>'需要'+txt(x));if(n0>mx)info.cw.push('已达该职业最高等级 '+mx);const ak=S.arch[c],A0=ak&&D.arch[ak];if(A0&&A0.c===c&&n0===1)(A0.r||[]).filter(x=>!ev(x,ctx)).forEach(x=>info.cw.push('子职需要'+txt(x)))}
    ctx.cls[c]=(ctx.cls[c]||0)+1;const n=ctx.cls[c];info.n=n;
    const {row,a}=clsRow(c,n);info.a=a?S.arch[c]:'';if(a)ctx.arch.add(S.arch[c]);
-   (row.f||[]).forEach(f=>{ctx.feature.add(f);info.features.push(f)});
+   (row.f||[]).forEach(f=>{addFe(f);info.features.push(f)});
    (row.ft||[]).forEach(f=>{ctx.feat[f]=(ctx.feat[f]||0)+1;info.feats.push(f)});
    if(row.sp){if(row.sa==='D')ctx.spD=Math.max(ctx.spD,row.sp);else ctx.spA=Math.max(ctx.spA,row.sp)}
    (row.s||[]).forEach((s,k)=>{if(D.sel[s])info.slots.push(mkSlot('c'+k,s))});
@@ -299,7 +299,7 @@ function compute(stop){
   for(const r of (mythAt[lvl]||[])){
    const pk=pathFor(r),P=D.paths[pk];const mi={r,lvl,path:pk,slots:[],features:[],tag:'m'+(r-1)};curFeatures=mi.features;
    const legend=false;
-   if(P&&!legend){const row=P.R.find(x=>x.l===r);if(row){row.f.forEach(f=>{ctx.feature.add(f);mi.features.push(f)});row.s.forEach((s,k)=>{if(D.sel[s])mi.slots.push(mkSlot('p'+k,s))})}}
+   if(P&&!legend){const row=P.R.find(x=>x.l===r);if(row){row.f.forEach(f=>{addFe(f);mi.features.push(f)});row.s.forEach((s,k)=>{if(D.sel[s])mi.slots.push(mkSlot('p'+k,s))})}}
    if(!legend){if(r%2)mi.slots.unshift(mkSlot('g','mythic/extra-mythic-ability','神话能力'));else{mi.slots.unshift({id:'g',sel:'mf',label:'神话专长',kind:'mf',items:Object.keys(D.mf)})}}
    runSlots(mi.slots,S.m[r-1].p,mi,'m'+(r-1));
    M.push(mi);
@@ -458,6 +458,24 @@ function pageSkill(){
  <table class="t"><tr><th>技能</th><th class="n">之前</th><th class="n">本级加点</th><th class="n">合计</th></tr>${Object.entries(SKZ).map(([k,z])=>{const b=x.skb[k]||0,n=sk[k]||0;return `<tr><td>${z}</td><td class="n">${b}</td><td class="n"><button class="pm" data-sk="${k}" data-d="-1"${n<=0?' disabled':''} aria-label="${z}减">−</button> <b style="display:inline-block;width:2em">${n}</b> <button class="pm" data-sk="${k}" data-d="1"${(b+n>=x.lvl||left<=0)?' disabled':''} aria-label="${z}加">+</button></td><td class="n"><b>${b+n}</b></td></tr>`}).join('')}</table>
  <p class="meta">只要在任一级分配过技能点，专长和进阶职业的技能等级条件就会被检查；完全不分配时不检查。</p>`;
 }
+// ----- bonuses from feats / features / race -----
+const SKA={athletics:'str',mobility:'dex',stealth:'dex',trickery:'dex','knowledge-arcana':'int','knowledge-world':'int','lore-nature':'wis','lore-religion':'wis',perception:'wis',persuasion:'cha','use-magic-device':'cha'};
+const SCHZ={Abjuration:'防护',Conjuration:'咒法',Divination:'预言',Enchantment:'惑控',Evocation:'塑能',Illusion:'幻术',Necromancy:'死灵',Transmutation:'变化'};
+const MANUAL={dodge:['AC +1（闪避）'],'weapon-focus':['选定武器攻击 +1'],'greater-weapon-focus':['选定武器攻击再 +1'],'weapon-specialization':['选定武器伤害 +2'],'greater-weapon-specialization':['选定武器伤害再 +2'],'spell-focus':['选定学派法术 DC +1'],'greater-spell-focus':['选定学派法术 DC 再 +1'],'spell-specialization':['选定法术施法者等级 +2'],toughness:['生命值 +3，3 级后每级 +1'],'improved-critical':['选定武器重击范围翻倍'],'power-attack':['攻击 -1 换伤害 +2（随 BAB 提升）'],'weapon-finesse':['轻型武器用敏捷代替力量攻击'],'improved-unarmed-strike':['徒手攻击不引发借机'],'two-weapon-fighting':['双持减值降低'],'deadly-aim':['远程攻击 -1 换伤害 +2（随 BAB 提升）'],'combat-reflexes':['每轮额外借机攻击（敏捷调整值次）'],'shield-focus':['盾牌 AC +1'],'armor-focus':['盔甲 AC +1']};
+function tblv(t,b){for(const [lim,v] of t)if(b<=lim)return v;return t[t.length-1][1]}
+function bonuses(ctx){
+ const mr=R.M.length,st=R.L[19].st;const B={sv:[0,0,0],init:0,sk:{},ab:{},spen:0,conc:0,dc:[],src:[]};
+ const apply=(key,n,label)=>{let L=D.bon[key];if(key==='feat:spell-penetration-mythic'&&L)L=[L[ctx.feat['greater-spell-penetration']?1:0]];const man=key.startsWith('feat:')&&MANUAL[key.slice(5)];if(!L&&!man)return;const txts=[];
+  (L||[]).forEach(([s,v,x])=>{let val=typeof v==='number'?v:v[0]==='pr'?v[1]*n:v[0]==='mr'?Math.floor(mr/v[1]):v[0]==='am'?mod(st[v[1]]):v[0]==='cl'?tblv(v[2],v[1].reduce((a,c)=>a+(ctx.cls[c]||0),0)):v[0]==='bs'?tblv(v[2],ctx.sk[v[1]]||0):0;if(!val)return;
+   if(s==='init'){B.init+=val;txts.push('先攻 '+sg(val))}else if(s.startsWith('sv')){B.sv[+s[2]]+=val;txts.push(['强韧','反射','意志'][+s[2]]+' '+sg(val))}else if(s.startsWith('sk:')){const k=s.slice(3);B.sk[k]=(B.sk[k]||0)+val;txts.push((SKZ[k]||k)+' '+sg(val))}else if(s.startsWith('ab:')){const k=s.slice(3);B.ab[k]=(B.ab[k]||0)+val;txts.push(ABZ[k]+' '+sg(val))}else if(s==='spen'){B.spen+=val;txts.push('法术穿透 '+sg(val))}else if(s==='conc'){B.conc+=val;txts.push('专注 '+sg(val))}else if(s==='dc'){B.dc.push((SCHZ[x]||'')+'DC '+sg(val));txts.push((SCHZ[x]||'')+'法术 DC '+sg(val))}});
+  if(man)txts.push(...man);if(txts.length)B.src.push([label,txts.join('，')])};
+ for(const k in ctx.feat)apply('feat:'+k,ctx.feat[k],nm.feat(k));
+ for(const k in ctx.fc)apply('fe:'+k,ctx.fc[k],nm.feature(k));
+ ctx.option.forEach(k=>apply('opt:'+k,1,nm.option(k)));ctx.ma.forEach(k=>apply('ma:'+k,1,nm.mythicability(k)));
+ const sr=S.sub&&D.sub[S.sub]&&D.sub[S.sub].r===S.race;apply(sr?'sub:'+S.sub:'race:'+S.race,1,sr?D.sub[S.sub].z:nm.race(S.race));if(sr)apply('race:'+S.race,1,nm.race(S.race));
+ if(S.bg&&D.bg[S.bg])apply('bg:'+S.bg,1,D.bg[S.bg].z);
+ return B;
+}
 // ----- spellbooks -----
 const PREP_ALL=['cleric','druid','paladin','ranger','warpriest','shaman'];
 const T9=[[2],[2],[3],[3,1],[4,2],[4,2,1],[5,3,2],[5,3,2,1],[5,4,3,2],[5,4,3,2,1],[5,5,4,3,2],[5,5,4,3,2,1],[5,5,4,4,3,2],[5,5,4,4,3,2,1],[5,5,4,4,4,3,2],[5,5,4,4,4,3,2,1],[5,5,4,4,4,3,3,2],[5,5,4,4,4,3,3,2,1],[5,5,4,4,4,3,3,3,2],[5,5,4,4,4,3,3,3,3]];
@@ -469,25 +487,32 @@ function listFor(c){const ak=S.arch[c];const L=Object.entries(D.sl).filter(([k])
 function rankAt(i){return R.M.filter(m=>m.lvl<=i+1).length}
 function pathActive(p,i){const r=rankAt(i);if(!r||!p)return false;if(p===S.path)return true;if(p===S.path2)return r>(D.paths[p].sw||0);return false}
 function mergeTargets(){const p=S.path;if(p!=='angel'&&p!=='lich')return [];const cs=[...new Set(R.L.filter(x=>x.c).map(x=>x.c))].filter(c=>listFor(c)&&R.L.some(x=>x.c===c&&clsRow(c,x.n).row.sp));return cs.filter(c=>{const sa=D.cls[c].L.find(r=>r.sa)?.sa;return p==='lich'||sa==='D'})}
+const PSC={'eldritch-knight':{t:'A',lv:[2,3,4,5,6,7,8,9,10]},'mystic-theurge':{t:'AD'},'loremaster':{t:'*'},'arcane-trickster':{t:'A'},'dragon-disciple':{t:'A',lv:[2,3,4,6,7,8,10]},'winter-witch':{t:'W'},'hellknight-signifer':{t:'*'}};
+const casterSa=c=>D.cls[c].L.find(r=>r.sa)?.sa||'';
+function pscTargets(p,slot){const t=PSC[p].t;const cs=[...new Set(R.L.filter(x=>x.c&&!D.cls[x.c].p).map(x=>x.c))].filter(c=>casterSa(c)&&listFor(c));return cs.filter(c=>t==='*'||(t==='W'?c==='witch':t==='AD'?casterSa(c)===(slot==='D'?'D':'A'):casterSa(c)===t))}
+function pscAssign(p,slot){const k=slot?p+':'+slot:p;const ts=pscTargets(p,slot);return ts.includes(S.pb[k])?S.pb[k]:ts[0]||''}
 function books(i){
- const cnt={};R.L.slice(0,i+1).forEach(x=>{if(x.c)cnt[x.c]=(cnt[x.c]||0)+1});
+ const cnt={},extra={};R.L.slice(0,i+1).forEach(x=>{if(!x.c)return;cnt[x.c]=(cnt[x.c]||0)+1;const P=PSC[x.c];if(P&&(!P.lv||P.lv.includes(cnt[x.c]))){(P.t==='AD'?['A','D']:['']).forEach(sl=>{const c=pscAssign(x.c,P.t==='AD'?sl:'');if(c)extra[c]=(extra[c]||0)+1})}});
  const out=[];const merged=S.merge&&mergeTargets().includes(S.merge)&&pathActive(S.path,i)?S.merge:'';
- for(const c in cnt){const n=cnt[c];let mx=0,sa='';for(let k=1;k<=n;k++){const {row}=clsRow(c,k);if(row.sp>mx){mx=row.sp;sa=row.sa}}
+ for(const c in cnt){if(D.cls[c].p)continue;const n=Math.min(20,cnt[c]+(extra[c]||0));let mx=0,sa='';for(let k=1;k<=n;k++){const {row}=clsRow(c,k);if(row.sp>mx){mx=row.sp;sa=row.sa}}
   const lk=listFor(c);if(!mx||!lk)continue;
   const ent=new Map();const add=(e,tag)=>e.forEach(([l,s])=>{if(l<=mx&&D.sp[s]&&!(ent.has(s)&&ent.get(s)[0]<=l))ent.set(s,[l,tag])});
   add(D.sl[lk].e,'');ADD_PATH.forEach(p=>{if(pathActive(p,i)&&D.sl[p])add(D.sl[p].e,'道途')});
   if(merged===c&&D.sl[S.path+'/merged'])add(D.sl[S.path+'/merged'].e,'合书');
   const mode=PREP_ALL.includes(c)?'all':KNOWN[c]?'known':'free';
-  out.push({key:c,z:nm.cls(c)+(merged===c?'（已合入'+pz(S.path)+'）':''),max:mx,n,mode,tbl:KNOWN[c]?KNOWN[c][n-1]:null,ent,sa});
+  out.push({key:c,z:nm.cls(c)+(merged===c?'（已合入'+pz(S.path)+'）':''),max:mx,n,cl:n,ex:extra[c]||0,mode,tbl:KNOWN[c]?KNOWN[c][n-1]:null,ent,sa});
  }
- OWN_BOOK.forEach(p=>{if(!pathActive(p,i)||!D.sl[p])return;if(merged&&p===S.path)return;const r=rankAt(i);const mx=Math.min(r,10);const ent=new Map();D.sl[p].e.forEach(([l,s])=>{if(l<=mx&&D.sp[s]&&!ent.has(s))ent.set(s,[l,''])});out.push({key:'p:'+p,z:pz(p)+'法术书',max:mx,n:r,mode:'myth',ent})});
+ OWN_BOOK.forEach(p=>{if(!pathActive(p,i)||!D.sl[p])return;if(merged&&p===S.path)return;const r=rankAt(i);const mx=Math.min(r,10);const ent=new Map();D.sl[p].e.forEach(([l,s])=>{if(l<=mx&&D.sp[s]&&!ent.has(s))ent.set(s,[l,''])});out.push({key:'p:'+p,z:pz(p)+'法术书',max:mx,n:r,cl:2*r,ex:0,mode:'myth',ent})});
  return out;
 }
 function learned(bk,i){const m=S.sb[bk.key]||{};return Object.fromEntries(Object.entries(m).filter(([s,l])=>l<=i&&bk.ent.has(s)))}
 let spl=1;
+function pscRow(i){const ps=[...new Set(R.L.slice(0,i+1).filter(x=>x.c&&PSC[x.c]).map(x=>x.c))];if(!ps.length)return '';
+ return `<div class="chips" style="align-items:center"><span class="meta">进阶职业施法提升：</span>${ps.flatMap(p=>(PSC[p].t==='AD'?['A','D']:['']).map(sl=>{const ts=pscTargets(p,sl);const v=pscAssign(p,sl);return `<label class="meta">${esc(nm.cls(p))}${sl?(sl==='A'?'（奥术）':'（神术）'):''} → <select data-pb="${p}${sl?':'+sl:''}" style="background:#f2ebdb;border:1px solid var(--pl);border-radius:3px;padding:2px 4px;color:var(--ink)">${ts.map(c=>`<option value="${c}"${c===v?' selected':''}>${esc(nm.cls(c))}</option>`).join('')||'<option>无可提升的施法职业</option>'}</select></label>`})).join('')}</div>`}
+
 function pageSpell(){
  const i=cur.i,bs=books(i);if(cur.slot>=bs.length)cur.slot=0;const bk=bs[cur.slot];
- const chips=`<div class="chips">${bs.map((b,j)=>`<button class="chip${j===cur.slot?' on':''}" data-slot="${j}">${esc(b.z)}：<b>最高 ${b.max} 环</b></button>`).join('')}</div>`;
+ const chips=`<div class="chips">${bs.map((b,j)=>`<button class="chip${j===cur.slot?' on':''}" data-slot="${j}">${esc(b.z)}：<b>施法者等级 ${b.cl} · 最高 ${b.max} 环</b></button>`).join('')}</div>`+pscRow(i);
  if(!bk)return chips;
  const levels=[...new Set([...bk.ent.values()].map(v=>v[0]))].sort((a,b)=>a-b);if(!levels.includes(spl))spl=levels.find(l=>l>=1)??levels[0];
  const L=learned(bk,i);const cntAt=l=>Object.keys(L).filter(s=>bk.ent.get(s)[0]===l).length;
@@ -499,7 +524,7 @@ function pageSpell(){
  const modeTxt={all:'预备型神术施法者：法表上的法术全部可用，每天自行准备。',free:'用法术书或配方学习：法术数量不设上限（游戏里可抄写卷轴）。',known:'自发施法者：每环能学会的法术数有上限，满了就不能再选；只能取消本级学会的法术。',myth:'神话法术书：法术环位随神话阶位提升，数量不检查。'}[bk.mode];
  const det=f?(()=>{const p=D.sp[f];return `<h2>${esc(p.z)}</h2><div class="en">${esc(p.e)} · ${esc(p.s)}${p.ds.length?' · '+p.ds.map(esc).join('、'):''}</div><hr><div class="ds">${esc(p.d)}</div><table class="t"><tr><td>施法时间</td><td>${esc(p.ct)}</td></tr><tr><td>距离/范围</td><td>${esc(p.t||'—')}</td></tr><tr><td>持续时间</td><td>${esc(p.du)}</td></tr><tr><td>豁免</td><td>${esc(p.sv||'—')}</td></tr><tr><td>法术抗力</td><td>${p.sr?'适用':'不适用'}</td></tr></table>`})():`<p class="meta" style="margin-top:30px;text-align:center">点左侧法术查看说明并学会它。</p>`;
  return chips+`<div class="pg"><div class="box"><h3>${esc(bk.z)}</h3><div class="flt">${levels.map(l=>`<button class="chip${l===spl?' on':''}" data-spl="${l}">${l} 环${lim(l)!==null?` ${cntAt(l)}/${lim(l)}`:bk.mode!=='all'&&l>0?` ${cntAt(l)}`:''}</button>`).join('')}</div><div class="lst">${list||'<p class="meta" style="padding:10px">这一环没有法术</p>'}</div></div>
- <div class="det"><p class="meta" style="margin-top:0">${modeTxt}${full?' <b class="warn">这一环已满。</b>':''}</p>${det}</div></div>`;
+ <div class="det"><p class="meta" style="margin-top:0">${bk.key.startsWith('p:')?'神话法术书的施法者等级按 2×神话阶位计。':`施法者等级 ${bk.cl}（职业 ${bk.cl-bk.ex}${bk.ex?' + 进阶职业 '+bk.ex:''}）`}${(()=>{const B=bonuses(R.ctx);return (B.spen?` · 法术穿透 +${B.spen}`:'')+(B.conc?` · 专注 +${B.conc}`:'')+(B.dc.length?' · DC：'+B.dc.join('，'):'')})()}</p><p class="meta">${modeTxt}${full?' <b class="warn">这一环已满。</b>':''}</p>${det}</div></div>`;
 }
 // ----- slot pages (feat / abilities / mythic) -----
 function pageSlots(t){
@@ -542,12 +567,16 @@ function pageSum(){
  const tags=f=>all.filter(e=>e.s.v&&f(e.s)).map(e=>`<span class="tag2${e.s.kind==='ma'||e.s.kind==='mf'?' my':''}${e.s.w.length?' bad':''}">${esc(itemName(e.s.kind,e.s.v))}</span>`).join('')||'<span class="meta">无</span>';
  const warns=[];R.L.forEach(x=>{if(!x.c)warns.push(`${x.lvl} 级未选职业`);x.cw.forEach(w=>warns.push(`${x.lvl} 级${nm.cls(x.c)}：${w}`))});if(S.deity&&D.dei[S.deity]&&!D.dei[S.deity].al.includes(S.al))warns.push('信仰的神祇不接受当前阵营');all.forEach(e=>{if(e.s.w.length)warns.push(`${e.w}「${itemName(e.s.kind,e.s.v)}」：${e.s.w.join('；')}`)});
  const it=[];for(let b=last.bab;b>0&&it.length<4;b-=5)it.push(sg(b));
- const sv=[last.sv[0]+mod(st.con),last.sv[1]+mod(st.dex),last.sv[2]+mod(st.wis)];
+ const BN=bonuses(ctx);const fst={};AB.forEach(a=>fst[a]=st[a]+(BN.ab[a]||0));const sv=[last.sv[0]+mod(fst.con),last.sv[1]+mod(fst.dex),last.sv[2]+mod(fst.wis)];const fsv=sv.map((v,j)=>v+BN.sv[j]);
+ const csk=new Set([...Object.keys(counts).flatMap(c=>D.cls[c].cs||[]),...(S.bg&&D.bg[S.bg]?D.bg[S.bg].cs:[])]);
+ const skT=Object.entries(SKZ).map(([k,z])=>{const r=ctx.sk[k]||0,cs=csk.has(k)&&r>0?3:0,b=BN.sk[k]||0;return `<tr><td>${z}${csk.has(k)?' <span class="meta">本职</span>':''}</td><td class="n">${r}</td><td class="n">${sg(mod(fst[SKA[k]]))}</td><td class="n">${cs?'+3':''}</td><td class="n">${b?sg(b):''}</td><td class="n"><b>${sg(r+mod(fst[SKA[k]])+cs+b)}</b></td></tr>`}).join('');
  const rows=R.L.map((x,i)=>{const p=x.slots.map(s=>s.v?itemName(s.kind,s.v):'').filter(Boolean);if(x.asi&&S.lv[i].a)p.push(ABZ[S.lv[i].a]+'+1');mythHere(i).forEach(m=>m.slots.forEach(s=>{if(s.v)p.push('〔神话〕'+itemName(s.kind,s.v))}));
   return `<div class="lvrow" data-lv="${i}"><b>${x.lvl}</b><div>${x.c?`<span style="color:${colorOf(x.c)}">■</span> ${esc(nm.cls(x.c))} ${x.n}`:'<span class="warn">未选职业</span>'}<div class="p">${esc(p.join('、'))||'—'}</div></div></div>`}).join('');
  return `<div class="two"><div class="det"><h2>${esc(S.name||'未命名角色')}</h2><div class="en">${esc(nm.race(S.race))} · ${ALZ[S.al]}${S.deity&&D.dei[S.deity]?' · 信仰'+esc(D.dei[S.deity].z):''} · ${Object.entries(counts).map(([k,n])=>esc(nm.cls(k))+(S.arch[k]&&D.arch[S.arch[k]]?'（'+esc(D.arch[S.arch[k]].z)+'）':'')+' '+n).join(' / ')||'未选职业'}${S.path?' · '+esc(pz(S.path))+(S.path2?' → '+esc(pz(S.path2)):''):''}</div><hr>
- <table class="t"><tr>${AB.map(a=>`<th class="n">${ABZ[a]}</th>`).join('')}</tr><tr>${AB.map(a=>`<td class="n"><b>${st[a]}</b> (${sg(mod(st[a]))})</td>`).join('')}</tr></table>
- <p>BAB <b>${it.join('/')||'+0'}</b> · 生命值约 <b>${R.hp}</b> · 强韧/反射/意志 <b>${sv.map(sg).join(' / ')}</b> · 法术 奥术 ${last.spA||'—'} / 神术 ${last.spD||'—'} 环</p>
+ <table class="t"><tr>${AB.map(a=>`<th class="n">${ABZ[a]}</th>`).join('')}</tr><tr>${AB.map(a=>`<td class="n"><b>${fst[a]}</b> (${sg(mod(fst[a]))})${BN.ab[a]?`<br><span class="meta">含 ${sg(BN.ab[a])}</span>`:''}</td>`).join('')}</tr></table>
+ <p>BAB <b>${it.join('/')||'+0'}</b> · 生命值约 <b>${R.hp}</b> · 强韧/反射/意志 <b>${fsv.map(sg).join(' / ')}</b> · 先攻 <b>${sg(mod(fst.dex)+BN.init)}</b> · 法术 奥术 ${last.spA||'—'} / 神术 ${last.spD||'—'} 环</p>
+ <h4>技能</h4><table class="t"><tr><th>技能</th><th class="n">等级</th><th class="n">属性</th><th class="n">本职</th><th class="n">加值</th><th class="n">合计</th></tr>${skT}</table>
+ <h4>专长与能力带来的加值</h4>${BN.src.length?`<ul style="padding-left:18px;margin:0">${BN.src.map(([a,b])=>`<li><b>${esc(a)}</b>：${esc(b)}</li>`).join('')}</ul>`:'<p class="meta">无</p>'}${BN.spen||BN.conc||BN.dc.length?`<p class="meta">法术穿透 ${sg(BN.spen)} · 专注 ${sg(BN.conc)}${BN.dc.length?' · '+BN.dc.join('，'):''}</p>`:''}
  <h4>专长</h4><div>${tags(s=>s.kind==='f')}</div><h4>职业能力</h4><div>${tags(s=>s.kind==='o')}</div><h4>神话</h4><div>${tags(s=>s.kind==='ma'||s.kind==='mf')}</div>
  ${books(19).filter(b=>b.mode!=='all').map(b=>{const L=learned(b,19);const ks=Object.keys(L).sort((x,y)=>b.ent.get(x)[0]-b.ent.get(y)[0]);return `<h4>${esc(b.z)}</h4><div>${ks.map(s=>`<span class="tag2">${b.ent.get(s)[0]}环 ${esc(D.sp[s].z)}</span>`).join('')||'<span class="meta">未学法术</span>'}</div>`}).join('')}
  <h4>检查</h4>${warns.length?`<ul style="padding-left:18px;margin:0">${warns.slice(0,16).map(w=>`<li class="warn">${esc(w)}</li>`).join('')}${warns.length>16?`<li class="meta">…另有 ${warns.length-16} 条</li>`:''}</ul>`:'<p style="color:var(--ok);margin:0">没有发现前置条件问题。</p>'}
@@ -608,6 +637,7 @@ document.addEventListener('change',e=>{const t=e.target;
  else if(t.id==='cat'){cat=t.value;renderPage()}
  else if(t.id==='flex'){S.flex=t.value;render()}
  else if(t.id==='bg'){S.bg=t.value;render()}
+ else if(t.dataset.pb){S.pb[t.dataset.pb]=t.value;render()}
  else if(t.id==='preset'&&t.value){applyPreset(PRE[t.value]);S.lv.forEach(l=>l.sk=l.sk||{});t.value='';go(0,'cls')}});
 
 fetch('data.json').then(r=>r.json()).then(d=>{
