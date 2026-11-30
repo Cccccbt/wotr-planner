@@ -130,7 +130,7 @@ textarea{width:100%;min-height:140px;background:#f2ebdb;color:var(--ink);border:
   <div class="brow">
    <h1 class="ttl"><small>LEVEL UP</small>等级提升 · <span id="lvT">第 1 级</span></h1>
    <div class="tools">
-    <select id="preset" class="tb"><option value="">载入示例…</option><option value="fighter">双手武器战士 · 天使</option><option value="wizard">法师 · 巫妖</option><option value="slayer">圣职杀手 · 御衡者</option></select>
+    <select id="preset" class="tb"><option value="">载入示例…</option><option value="fighter">双手武器战士 · 天使</option><option value="wizard">法师 · 巫妖</option><option value="slayer">圣职杀手 · 御衡者</option><optgroup label="剧情队友（可自由修改）"><option value="c_seelah">席拉</option><option value="c_camellia">科米丽雅</option><option value="c_lann">兰恩</option><option value="c_wenduag">雯朵格</option><option value="c_woljif">沃尔吉夫</option><option value="c_daeran">岱兰</option><option value="c_nenio">聂纽</option><option value="c_regill">雷吉尔</option><option value="c_arueshalae">爱露莎蕾</option><option value="c_sosiel">索希尔</option><option value="c_ember">小烬</option><option value="c_greybor">葛雷博</option><option value="c_trever">特雷弗</option><option value="c_ulbrig">乌布里格</option></optgroup></select>
     <button class="tb" id="bReset">清空</button>
     <button class="tb" id="bIO">导出 / 导入</button>
    </div>
@@ -314,7 +314,7 @@ function compute(stop){
 
 // ---------- presets ----------
 function applyPreset(spec){
- S=blank();Object.assign(S,spec.base);
+ S=blank();Object.assign(S,spec.base);if(spec.note!==undefined)S.note=NOTE_C+(spec.note?' '+spec.note:'');
  spec.lv.forEach((c,i)=>S.lv[i].c=c);
  (spec.asi||[]).forEach((a,j)=>S.lv[(j+1)*4-1].a=a);
  for(let pass=0;pass<3;pass++){const R=compute();
@@ -333,6 +333,26 @@ const PRE={
   picks:[[1,'feats','power-attack'],[1,'feats','lightning-reflexes'],[3,'feats','weapon-focus'],[5,'feats','dazzling-display'],[7,'feats','combat-reflexes'],[9,'feats','shatter-defenses'],[11,'feats','improved-critical'],[13,'feats','cornugon-smash'],[15,'feats','improved-initiative'],[17,'feats','iron-will'],[19,'feats','toughness']],
   mp:[[1,'mythic/extra-mythic-ability','ever-ready'],[2,'mf','power-attack-mythic'],[3,'mythic/extra-mythic-ability','unrelenting-assault'],[4,'mf','improved-critical-mythic']]}
 };
+const CP=(name,race,flex,st,al,deity,arch,lv,picks,note)=>{const [str,dex,con,int,wis,cha]=st;const L=[];lv.forEach(([c,n])=>{for(let i=0;i<n;i++)L.push(c)});return {base:{name,race,flex,base:{str,dex,con,int,wis,cha},al,deity,arch},lv:L.slice(0,20),asi:[],picks:picks||[],mp:[],note}};
+const NOTE_C='剧情队友预设：种族、阵营、职业与子职按剧情设定填写；基础属性和开局专长为估计值，未与游戏数据核实，请按游戏内角色面板修正。';
+const COMP={
+ seelah:CP('席拉','human','str',[17,13,14,10,10,15],'LawfulGood','iomedae',{},[['paladin',20]],[[1,'feats','dodge'],[1,'feats','shield-focus']],'开局专长闪避、盾牌专攻（据攻略描述）。'),
+ camellia:CP('科米丽雅','half-elf','wis',[10,14,12,12,16,13],'NeutralEvil','',{shaman:'shaman/spirit-hunter'},[['shaman',20]],[],'攻略记载初始感知 16。'),
+ lann:CP('兰恩','human','wis',[14,16,12,10,14,10],'LawfulNeutral','',{monk:'monk/zen-archer'},[['monk',20]],[[1,'feats','point-blank-shot']],'攻略称其初始属性较平均。'),
+ wenduag:CP('雯朵格','human','str',[16,14,14,10,12,10],'NeutralEvil','',{},[['fighter',20]],[],''),
+ woljif:CP('沃尔吉夫','tiefling','dex',[10,16,12,16,10,10],'ChaoticNeutral','',{rogue:'rogue/eldritch-scoundrel'},[['rogue',20]],[],''),
+ daeran:CP('岱兰','aasimar','cha',[10,12,14,12,10,18],'NeutralEvil','',{},[['oracle',20]],[],''),
+ nenio:CP('聂纽','kitsune','int',[8,14,12,18,10,12],'TrueNeutral','',{wizard:'wizard/scroll-savant'},[['wizard',20]],[],''),
+ regill:CP('雷吉尔','halfling','str',[16,14,14,10,12,10],'LawfulEvil','',{fighter:'fighter/armiger'},[['fighter',5],['hellknight',10],['fighter',5]],[],'中期入队，入队时已有若干等级；职业顺序参考攻略常见方案。'),
+ arueshalae:CP('爱露莎蕾','human','dex',[12,18,12,12,12,14],'ChaoticNeutral','desna',{ranger:'ranger/espionage-expert'},[['ranger',20]],[],'本工具没有魅魔种族，暂用人类代替。'),
+ sosiel:CP('索希尔','human','wis',[12,10,14,10,18,12],'NeutralGood','shelyn',{},[['cleric',20]],[[1,'cleric/domain','cleric/domain/luck'],[1,'cleric/domain','cleric/domain/good']],'领域为幸运 + 善良（据攻略描述）。'),
+ ember:CP('小烬','elf','cha',[8,14,12,12,12,18],'NeutralGood','',{witch:'witch/stigmatized-witch'},[['witch',20]],[],''),
+ greybor:CP('葛雷博','dwarf','str',[16,14,14,10,12,8],'NeutralEvil','',{},[['slayer',20]],[],'入队等级较高，攻略提到入队前已加 2 力量。'),
+ trever:CP('特雷弗','human','str',[17,13,14,10,10,14],'LawfulGood','',{fighter:'fighter/two-handed-fighter'},[['paladin',2],['fighter',5],['hellknight',3],['stalwart-defender',4],['fighter',6]],[[1,'feats','power-attack'],[1,'feats','dodge'],[3,'feats','toughness']],'职业顺序取自攻略的推测；阵营设为守序善良以满足圣武士条件，实际阵营待核实。'),
+ ulbrig:CP('乌布里格','human','str',[17,12,14,10,12,10],'ChaoticNeutral','',{shifter:'shifter/griffonheart-shifter'},[['shifter',20]],[],'4 级入队；种族待核实。'),
+};
+Object.assign(PRE,Object.fromEntries(Object.entries(COMP).map(([k,v])=>['c_'+k,v])));
+
 
 const WK='https://pathfinderwrathoftherighteous.wiki.fextralife.com/';
 const wkUrl=n=>WK+encodeURIComponent(String(n).trim().replace(/ /g,'+')).replace(/%2B/g,'+');
@@ -363,7 +383,7 @@ function tabsFor(i){
  return [
   {k:'cls',z:'职业',on:true,todo:!x.c,bad:x.cw.length>0},
   {k:'al',z:'阵营',on:i===0,bad:alBad()},
-  {k:'attr',z:'属性',on:i===0||x.asi,todo:(x.asi&&!S.lv[i].a)||(i===0&&ptsLeft()>0),bad:i===0&&ptsLeft()<0},
+  {k:'attr',z:'属性',on:i===0||x.asi,todo:(x.asi&&!S.lv[i].a)||(i===0&&ptsLeft()>0),bad:i===0&&ptsLeft()<0&&!S.note},
   {k:'skill',z:'技能',on:!!x.c,todo:x.c&&x.skp>x.sku,bad:x.sku>x.skp},
   {k:'feat',z:'专长',on:f.length>0,todo:todo(f),bad:bad(f)},
   {k:'abil',z:'职业能力',on:o.length>0,todo:todo(o),bad:bad(o)},
@@ -455,7 +475,7 @@ function pageAttr(){
   <hr><h4>属性点数购买 <span class="meta">（25 点）剩余 <b class="big" style="color:${left<0?'var(--red)':'var(--ok)'}">${left}</b></span></h4>
   <table class="t"><tr><th>属性</th><th class="n">基础</th><th class="n"></th><th class="n">种族</th><th class="n">1 级</th><th class="n">调整</th></tr>${AB.map(a=>{const rm=(RM[a]||0)+(RM.any&&S.flex===a?RM.any:0);const v=x.st[a];return `<tr><td>${ABZ[a]}</td><td class="n">${S.base[a]}</td><td class="n"><button class="pm" data-ab="${a}" data-d="-1"${S.base[a]<=7?' disabled':''} aria-label="${ABZ[a]}减">−</button> <button class="pm" data-ab="${a}" data-d="1"${S.base[a]>=18?' disabled':''} aria-label="${ABZ[a]}加">+</button></td><td class="n">${rm?sg(rm):''}</td><td class="n"><b>${v}</b></td><td class="n">${sg(mod(v))}</td></tr>`}).join('')}</table>
   <p class="meta">每点花费：8=−2 … 14=5，15=7，16=10，17=13，18=17。</p>
-  <p class="meta">角色名 <input id="cname" value="${esc(S.name)}" placeholder="指挥官" style="background:#f2ebdb;border:1px solid var(--pl);border-radius:3px;padding:3px 6px;color:var(--ink)"></p></div></div>`}
+  <p class="meta">角色名 <input id="cname" value="${esc(S.name)}" placeholder="指挥官" style="background:#f2ebdb;border:1px solid var(--pl);border-radius:3px;padding:3px 6px;color:var(--ink)"></p>${S.note?`<p class="meta" style="color:#8a5a1a">⚠ ${esc(S.note)}</p>`:''}</div></div>`}
  const a=S.lv[i].a;
  return `<div class="pg"><div class="box"><h3>属性提升 +1</h3><div class="lst">${AB.map(k=>`<button class="li${k===a?' on':''}" data-asi="${k}">${ABZ[k]}<span class="tag">${x.st[k]}</span></button>`).join('')}</div></div>
  <div class="det"><h2>属性提升</h2><div class="ds">每 4 级（4、8、12、16、20）可以让一项属性 +1。</div><hr><table class="t"><tr><th>属性</th><th class="n">本级</th><th class="n">调整</th></tr>${AB.map(k=>`<tr><td>${ABZ[k]}</td><td class="n"><b>${x.st[k]}</b></td><td class="n">${sg(mod(x.st[k]))}</td></tr>`).join('')}</table></div></div>`;
@@ -581,7 +601,7 @@ function pageSum(){
  const skT=Object.entries(SKZ).map(([k,z])=>{const r=ctx.sk[k]||0,cs=csk.has(k)&&r>0?3:0,b=BN.sk[k]||0;return `<tr><td>${z}${csk.has(k)?' <span class="meta">本职</span>':''}</td><td class="n">${r}</td><td class="n">${sg(mod(fst[SKA[k]]))}</td><td class="n">${cs?'+3':''}</td><td class="n">${b?sg(b):''}</td><td class="n"><b>${sg(r+mod(fst[SKA[k]])+cs+b)}</b></td></tr>`}).join('');
  const rows=R.L.map((x,i)=>{const p=x.slots.map(s=>s.v?itemName(s.kind,s.v):'').filter(Boolean);if(x.asi&&S.lv[i].a)p.push(ABZ[S.lv[i].a]+'+1');mythHere(i).forEach(m=>m.slots.forEach(s=>{if(s.v)p.push('〔神话〕'+itemName(s.kind,s.v))}));
   return `<div class="lvrow" data-lv="${i}"><b>${x.lvl}</b><div>${x.c?`<span style="color:${colorOf(x.c)}">■</span> ${esc(nm.cls(x.c))} ${x.n}`:'<span class="warn">未选职业</span>'}<div class="p">${esc(p.join('、'))||'—'}</div></div></div>`}).join('');
- return `<div class="two"><div class="det"><h2>${esc(S.name||'未命名角色')}</h2><div class="en">${esc(nm.race(S.race))} · ${ALZ[S.al]}${S.deity&&D.dei[S.deity]?' · 信仰'+esc(D.dei[S.deity].z):''} · ${Object.entries(counts).map(([k,n])=>esc(nm.cls(k))+(S.arch[k]&&D.arch[S.arch[k]]?'（'+esc(D.arch[S.arch[k]].z)+'）':'')+' '+n).join(' / ')||'未选职业'}${S.path?' · '+esc(pz(S.path))+(S.path2?' → '+esc(pz(S.path2)):''):''}</div><hr>
+ return `<div class="two"><div class="det"><h2>${esc(S.name||'未命名角色')}</h2>${S.note?`<p class="meta" style="color:#8a5a1a">⚠ ${esc(S.note)}</p>`:''}<div class="en">${esc(nm.race(S.race))} · ${ALZ[S.al]}${S.deity&&D.dei[S.deity]?' · 信仰'+esc(D.dei[S.deity].z):''} · ${Object.entries(counts).map(([k,n])=>esc(nm.cls(k))+(S.arch[k]&&D.arch[S.arch[k]]?'（'+esc(D.arch[S.arch[k]].z)+'）':'')+' '+n).join(' / ')||'未选职业'}${S.path?' · '+esc(pz(S.path))+(S.path2?' → '+esc(pz(S.path2)):''):''}</div><hr>
  <table class="t"><tr>${AB.map(a=>`<th class="n">${ABZ[a]}</th>`).join('')}</tr><tr>${AB.map(a=>`<td class="n"><b>${fst[a]}</b> (${sg(mod(fst[a]))})${BN.ab[a]?`<br><span class="meta">含 ${sg(BN.ab[a])}</span>`:''}</td>`).join('')}</tr></table>
  <p>BAB <b>${it.join('/')||'+0'}</b> · 生命值约 <b>${R.hp}</b> · 强韧/反射/意志 <b>${fsv.map(sg).join(' / ')}</b> · 先攻 <b>${sg(mod(fst.dex)+BN.init)}</b> · 法术 奥术 ${last.spA||'—'} / 神术 ${last.spD||'—'} 环</p>
  <h4>技能</h4><table class="t"><tr><th>技能</th><th class="n">等级</th><th class="n">属性</th><th class="n">本职</th><th class="n">加值</th><th class="n">合计</th></tr>${skT}</table>
