@@ -3,510 +3,531 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
 <title>正义之怒加点模拟器</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday (hobby tool for one player)
-   IDEA a crusader's campaign ledger: one row per level, the wardstone-blue mythic track beneath
-   PICTURE the 20-level progression ribbon coloured by class, 10 mythic ranks under it, live
-   COLOUR oxblood band, bone ink, wardstone blue for mythic, red for rule warnings
-   TYPE Noto Serif SC 900 display + Noto Sans SC text
-   LAYOUT laptop: hero band with ribbon + key figures, then ledger left / sticky sheet right; phone: stacked, slim sticky bar */
-:root{color-scheme:light dark;--bg:light-dark(#f7f2ef,#140b0c);--ink:light-dark(#1d1415,#f1e6e3);--mut:light-dark(#6d5a5b,#b8a3a1);--panel:light-dark(#ffffff,#1f1415);--line:light-dark(#e3d5d2,#3b2729);--blood:light-dark(#5c0e17,#360910);--bone:#f6ece8;--ward:light-dark(#1b77a6,#73c4ec);--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#2d7a4c,#83d6a3);--soft:light-dark(#f1e7e4,#2a1a1c)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* VOICE everyday hobby tool, styled after the game's own level-up screen
+   IDEA a crusader's character sheet: dark leather panels, gold rules, one row per level
+   PICTURE the 20-level + 10-rank progression ribbon, coloured by class and path
+   COLOUR near-black brown ground, parchment ink, antique gold accent, blood red warnings, ward blue for mythic
+   TYPE Noto Serif SC display + Noto Sans SC text
+   LAYOUT desktop: ribbon band, then levels | editor (list + detail) | sheet; phone: ribbon, editor, sheet, levels */
+:root{color-scheme:dark;--bg:#14100c;--bg2:#1c1611;--panel:#231b14;--panel2:#2b2219;--line:#4a3a28;--gold:#c9a45c;--gold2:#e6c987;--ink:#ecdfc8;--mut:#a8977d;--warn:#ff7a6b;--ok:#8fd19e;--ward:#7cc4ee;--sel:#3a2d1d}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1320px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-.hero{background:var(--blood);color:var(--bone);padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:28px}
-.hero h1{font:900 clamp(30px,4.4vw,48px)/1.05 "Noto Serif SC",serif;letter-spacing:-.02em;margin:0}
-.hero .sub{color:#e3c9c4;margin:8px 0 0;font-size:15px;max-width:60ch}
-.htop{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
-.tools{display:flex;flex-wrap:wrap;gap:8px}
 button,select,input{font:inherit;color:inherit}
-.btn{border:1px solid color-mix(in srgb,currentColor 35%,transparent);background:transparent;border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
-.btn:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
-.hero .btn{color:var(--bone)}
-.ribbon{margin-top:24px}
-.rlab{font-size:13px;color:#e3c9c4;margin:10px 0 6px;display:flex;justify-content:space-between;gap:8px}
+.wrap{max-width:1440px;margin:0 auto;padding-left:max(2.5vw,16px,env(safe-area-inset-left,0px));padding-right:max(2.5vw,16px,env(safe-area-inset-right,0px))}
+header{background:linear-gradient(#2a0d10,#1a0b0c);border-bottom:1px solid var(--gold);padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:18px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font:900 clamp(26px,3.4vw,40px)/1.1 "Noto Serif SC",serif;margin:0;color:var(--gold2);letter-spacing:-.01em}
+.sub{margin:6px 0 0;color:var(--mut);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;min-height:38px;cursor:pointer}
+.btn:hover{border-color:var(--gold)}
+.btn.pri{border-color:var(--gold);color:var(--gold2)}
+select,input[type=text],input[type=search]{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:6px 9px;min-height:36px;font-size:15px;width:100%}
+select:focus,input:focus,.btn:focus-visible,.it:focus-visible,.cell:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.rib{margin-top:16px}
+.rl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:8px 0 5px}
 .cells{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
 .cells.m{grid-template-columns:repeat(10,minmax(0,1fr))}
-.cell{height:46px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1.1;color:#fff;cursor:pointer;border:0;padding:0;overflow:hidden}
+.cell{height:44px;border:1px solid transparent;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1.1;color:#fff;cursor:pointer;padding:0;background:#3a2e22;position:relative}
 .cell small{font-size:11px;opacity:.85}
-.cell.empty{background:rgba(255,255,255,.08);color:#d9bdb8}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px 20px;margin-top:22px}
-.fig b{display:block;font:700 clamp(20px,2.2vw,26px)/1.15 "Noto Serif SC",serif;white-space:nowrap}
-.fig span{font-size:13px;color:#e3c9c4}
-main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;padding-block:28px 60px;align-items:start}
-h2{font:700 22px/1.2 "Noto Serif SC",serif;margin:0 0 12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.sec{margin-bottom:28px}
-.note{font-size:13px;color:var(--mut);margin:6px 0 0}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
-select,input[type=text]{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:38px;font-size:15px;width:100%}
-select:focus,input:focus,.btn:focus-visible{outline:2px solid var(--ward);outline-offset:1px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
-.st{display:grid;grid-template-columns:1fr 30px 2.2em 30px;align-items:center;gap:4px 6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
-.st .pm{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--soft);cursor:pointer;padding:0}
-.st b{text-align:center;font-variant-numeric:tabular-nums}
-.st .fin{grid-column:1/-1;text-align:left;color:var(--mut);font-size:13px;white-space:nowrap}
-.pts{font-weight:700}
-.pts.bad{color:var(--warn)}
-.lv{display:grid;grid-template-columns:56px minmax(0,1.1fr) minmax(0,1.4fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
-.lv:target,.lv.flash{background:color-mix(in srgb,var(--ward) 10%,transparent)}
-.badge{font:900 22px/1 "Noto Serif SC",serif;text-align:center;padding-top:6px}
-.badge small{display:block;font:500 12px/1.4 "Noto Sans SC",sans-serif;color:var(--mut)}
-.feat{font-size:13px;color:var(--mut);margin-top:6px}
-.feat em{font-style:normal;color:var(--ink)}
-.slots{display:flex;flex-direction:column;gap:8px}
-.slot{display:flex;flex-direction:column;gap:3px}
-.slot .k{font-size:12px;color:var(--mut)}
-.slot.asi .k{color:var(--ward)}
-.w{font-size:13px;color:var(--warn)}
-.chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
-aside{position:sticky;top:12px}
-.sheet h3{font:700 16px/1.3 "Noto Serif SC",serif;margin:16px 0 6px}
+.cell.cur{border-color:var(--gold2);box-shadow:0 0 0 2px var(--gold2) inset}
+.cell.bad::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.cell.todo::before{content:"";position:absolute;bottom:3px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:var(--gold2)}
+.figs{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px}
+.fig b{font:600 22px/1.1 "Noto Serif SC",serif;color:var(--gold2);white-space:nowrap;display:block}
+.fig span{font-size:13px;color:var(--mut)}
+main{display:grid;grid-template-columns:270px minmax(0,1fr) 320px;gap:16px;padding-block:16px 48px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.ph{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ph h2,.ph h3{font:600 17px/1.2 "Noto Serif SC",serif;margin:0;color:var(--gold2)}
+.pb{padding:12px 14px}
+.note{font-size:13px;color:var(--mut)}
+.w{color:var(--warn);font-size:13px}
+.lvlist{max-height:calc(100vh - 120px);overflow:auto}
+.lr{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;padding:7px 12px;border-bottom:1px solid #33281c;cursor:pointer;font-size:13px}
+.lr:hover{background:var(--panel2)}
+.lr.cur{background:var(--sel);box-shadow:inset 3px 0 var(--gold)}
+.lr b{font:600 16px/1.3 "Noto Serif SC",serif;color:var(--gold2)}
+.lr .cn{font-size:14px;color:var(--ink)}
+.lr .pk{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr.m b{color:var(--ward)}
+.ed .ph{flex-wrap:wrap}
+.steps{display:flex;flex-wrap:wrap;gap:4px;padding:10px 14px 0}
+.st{border:1px solid var(--line);background:var(--bg2);border-radius:6px 6px 0 0;padding:6px 10px;cursor:pointer;font-size:14px;border-bottom:0;position:relative}
+.st.on{background:var(--panel2);border-color:var(--gold);color:var(--gold2)}
+.st.bad{color:var(--warn)}
+.st.empty::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold2);margin-left:6px;vertical-align:middle}
+.stage{border-top:1px solid var(--gold);background:var(--panel2);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:460px}
+.lst{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.flt{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid var(--line);align-items:center}
+.flt input[type=search]{flex:1 1 160px}
+.flt label{font-size:13px;color:var(--mut);display:flex;gap:4px;align-items:center;white-space:nowrap}
+.flt select{width:auto;flex:0 1 auto}
+.items{overflow:auto;max-height:560px}
+.grp{padding:6px 12px;font-size:12px;color:var(--gold);background:var(--bg2);border-bottom:1px solid #33281c;position:sticky;top:0}
+.it{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid #33281c;cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0}
+.it:hover{background:#33281c}
+.it .n{display:flex;flex-direction:column}
+.it .n small{color:var(--mut);font-size:12px}
+.it.no{opacity:.45}
+.it.pick{background:var(--sel);box-shadow:inset 3px 0 var(--gold)}
+.it.foc{outline:1px solid var(--gold)}
+.it .tag{font-size:12px;color:var(--mut);white-space:nowrap;align-self:center}
+.it.pick .tag{color:var(--gold2)}
+.det{padding:14px 16px;overflow:auto;max-height:620px}
+.det h3{font:600 20px/1.25 "Noto Serif SC",serif;margin:0;color:var(--gold2)}
+.det .en{color:var(--mut);font-size:13px;margin-top:2px}
+.det p{margin:10px 0}
+.req{list-style:none;padding:0;margin:8px 0;font-size:14px}
+.req li{padding:2px 0}
+.req .y{color:var(--ok)}.req .x{color:var(--warn)}.req .u{color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{background:var(--bg2);border:1px solid #3d3122;border-radius:5px;padding:1px 7px;font-size:13px}
+.chip.my{border-color:#2d5873;color:var(--ward)}
+.chip.bad{border-color:var(--warn);color:var(--warn)}
+.sheet table{border-collapse:collapse;width:100%;font-size:14px}
+.sheet td,.sheet th{padding:4px 6px;border-bottom:1px solid #33281c;text-align:left}
+.sheet .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet h3{font:600 15px/1.3 "Noto Serif SC",serif;color:var(--gold);margin:14px 0 6px}
 .sheet h3:first-child{margin-top:0}
-table{border-collapse:collapse;width:100%;font-size:14px}
-td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fl{display:flex;flex-wrap:wrap;gap:4px}
-.fl span{background:var(--soft);border-radius:6px;padding:2px 7px;font-size:13px}
-.fl span.my{background:color-mix(in srgb,var(--ward) 18%,transparent)}
-.mrow{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
-.mrow .badge{color:var(--ward)}
-textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
-.warnbox li{color:var(--warn);font-size:13px}
-.okline{color:var(--ok);font-size:13px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#e3c9c4;margin-top:8px}
-.bar{display:none}
-details summary{cursor:pointer;color:var(--mut);font-size:14px}
-@media(max-width:1000px){main.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
-@media(max-width:640px){.cells{grid-template-columns:repeat(10,minmax(0,1fr))}.lv{grid-template-columns:44px minmax(0,1fr)}.lv .slots{grid-column:2}.mrow{grid-template-columns:44px minmax(0,1fr)}.mrow>div:last-child{grid-column:2}.bar{display:flex;position:sticky;top:0;z-index:5;background:var(--blood);color:var(--bone);gap:14px;padding:8px 16px;font-size:13px;justify-content:space-between;flex-wrap:wrap;padding-top:calc(8px + env(safe-area-inset-top,0px))}}
+aside{position:sticky;top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sb{border:1px solid var(--line);border-radius:6px;padding:4px 6px;text-align:center;background:var(--bg2)}
+.sb .k{font-size:12px;color:var(--mut)}
+.sb .v{font:600 18px/1.2 "Noto Serif SC",serif}
+.sb .pm{display:flex;justify-content:center;gap:4px;margin-top:2px}
+.sb .pm button{width:26px;height:24px;border-radius:4px;border:1px solid var(--line);background:var(--panel);cursor:pointer;padding:0;line-height:1}
+.sb .base{font-size:12px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;padding:10px;overflow:auto;max-height:560px}
+.card{border:1px solid var(--line);border-radius:6px;background:var(--bg2);padding:8px;cursor:pointer;text-align:left}
+.card:hover{border-color:var(--gold)}
+.card.pick{border-color:var(--gold2);background:var(--sel)}
+.card b{display:block;font-size:15px}
+.card small{color:var(--mut);font-size:12px}
+.card i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.empty-st{padding:30px;color:var(--mut);text-align:center}
+#io{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+textarea{width:100%;min-height:140px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:12px/1.4 ui-monospace,monospace;padding:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+footer{color:var(--mut);font-size:13px;padding-bottom:40px}
+footer a{color:var(--gold)}
+@media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 300px}.left{grid-column:1/-1;order:3}.lvlist{max-height:none}}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}.stage{grid-template-columns:minmax(0,1fr)}.lst{border-right:0;border-bottom:1px solid var(--line)}.items{max-height:340px}.cells{grid-template-columns:repeat(10,minmax(0,1fr))}.det{max-height:none}}
 </style>
 </head>
 <body>
-<header class="hero">
+<header>
  <div class="wrap">
-  <div class="htop">
+  <div class="top">
    <div>
     <h1>正义之怒加点模拟器</h1>
-    <p class="sub">开拓者：正义之怒 1–20 级逐级规划：种族、点数购买、兼职、专长和神话阶位。改动会自动保存在本机浏览器。</p>
+    <p class="sub">开拓者：正义之怒 · 1–20 级职业、子职、专长与神话阶位逐级规划。点上方格子选择等级，像游戏里一样逐项选择。</p>
    </div>
    <div class="tools">
-    <select id="preset" class="btn" aria-label="载入示例" style="background:transparent;width:auto"><option value="">载入示例…</option><option value="fighter">双手战士 · 天使</option><option value="wizard">法师 · 巫妖</option><option value="mc">圣武士2/魔战士 · 永世者</option></select>
+    <select id="preset" class="btn" style="width:auto"><option value="">载入示例…</option><option value="fighter">双手武器战士 · 天使</option><option value="wizard">法师 · 巫妖</option><option value="slayer">圣职杀手 · 御衡者</option></select>
     <button class="btn" id="bReset">清空</button>
-    <button class="btn" id="bExport">导出 / 导入</button>
+    <button class="btn" id="bIO">导出 / 导入</button>
    </div>
   </div>
-  <div class="ribbon">
-   <div class="rlab"><span>职业等级 1–20（点击跳转）</span><span id="rsum"></span></div>
+  <div class="rib">
+   <div class="rl"><span>职业等级</span><span id="rsum"></span></div>
    <div class="cells" id="rib"></div>
-   <div class="rlab"><span>神话阶位 1–10</span><span id="msum"></span></div>
+   <div class="rl"><span>神话阶位（游戏中约在角色 6–19 级获得）</span><span id="msum"></span></div>
    <div class="cells m" id="mrib"></div>
    <div class="legend" id="legend"></div>
   </div>
   <div class="figs" id="figs"></div>
  </div>
 </header>
-<div class="bar" id="bar"></div>
-<main class="wrap">
- <div>
-  <section class="sec">
-   <h2>人物</h2>
-   <div class="panel">
-    <div class="grid2">
-     <label class="f">角色名<input type="text" id="cname" placeholder="指挥官"></label>
-     <label class="f">种族<select id="race"></select></label>
-     <label class="f" id="flexwrap">种族 +2 加在<select id="flex"></select></label>
-    </div>
-    <div style="margin-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span>点数购买（游戏默认 25 点）</span><span>剩余 <span class="pts" id="pts"></span> 点</span></div>
-    <div class="stats" id="stats"></div>
-    <p class="note">每项基础值 7–18。右侧是最终值（含种族、升级和神话加值）。</p>
-   </div>
+<div class="wrap">
+ <main>
+  <section class="left panel">
+   <div class="ph"><h2>人物</h2></div>
+   <div class="pb" id="char"></div>
+   <div class="ph" style="border-top:1px solid var(--line)"><h2>逐级一览</h2><span class="note" id="todo"></span></div>
+   <div class="lvlist" id="lvlist"></div>
   </section>
-  <section class="sec" id="arch"></section>
-  <section class="sec">
-   <h2>逐级加点</h2>
-   <div id="levels"></div>
-  </section>
-  <section class="sec">
-   <h2>神话阶位</h2>
-   <div class="panel" style="margin-bottom:6px">
-    <div class="grid2">
-     <label class="f">主神话道途<select id="path"></select></label>
-     <label class="f">后期转入<select id="path2"></select></label>
-     <label class="f">从第几阶转入<select id="path2at"></select></label>
-    </div>
-    <p class="note" id="pathdesc"></p>
-   </div>
-   <div id="mythic"></div>
-  </section>
-  <section class="sec">
-   <h2>数据说明</h2>
-   <div class="panel note" style="margin:0">
-    <p style="margin-top:0">这是首个版本，用的是开拓者一版规则加上我对游戏的了解，没有逐条和游戏核对。下列内容请以游戏为准：</p>
-    <ul>
-     <li>中文名按常见译法，可能与官方汉化不同；每项都附英文名，方便对照。</li>
-     <li>职业特性只列关键等级的节点；原型（Archetype）只作记录，暂不改变职业特性和专长位。</li>
-     <li>专长库约 70 个常用专长，前置条件只检查属性、BAB、前置专长、施法者等级和职业等级，不检查技能等级和武器熟练。</li>
-     <li>神话能力是自由填写，下拉建议没有核对；神话阶位获得的生命值、各道途的具体阶位能力和转入条件都没算进来。</li>
-     <li>生命值按 1 级满骰、之后每级取平均（骰面/2+1）估算；豁免没算圣武士圣恩等职业加值。暂不含进阶职业。</li>
-    </ul>
-   </div>
-  </section>
- </div>
- <aside>
-  <div class="panel sheet" id="sheet"></div>
- </aside>
-</main>
-<div id="io" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10;display:flex;align-items:center;justify-content:center;padding:16px">
- <div class="panel" style="max-width:640px;width:100%">
-  <h2>导出 / 导入</h2>
-  <p class="note">复制下面的文本保存或分享；粘贴别人的文本后点“导入”。</p>
-  <textarea id="iotext"></textarea>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-   <button class="btn" id="bCopy">复制</button>
-   <button class="btn" id="bImport">导入</button>
-   <button class="btn" id="bClose">关闭</button>
-   <span class="note" id="iomsg"></span>
-  </div>
- </div>
+  <section class="ed panel" id="editor"></section>
+  <aside class="panel sheet"><div class="ph"><h2 id="shName">角色</h2></div><div class="pb" id="sheet"></div></aside>
+ </main>
+ <footer>
+  <p>数据：游戏机制数据来自 <a href="https://github.com/ViniciusAtaide/wotr-planner">ViniciusAtaide/wotr-planner</a> 整理的开放游戏内容（OGL 1.0a，由 Owlcat Games 指定）；部分专长中文名与效果文字参考 <a href="https://github.com/ZJUZBW/Wotr-AofF">aaathl 的全专长整理</a>。其余中文名和说明为本工具自行翻译，可能与游戏汉化不同。职业特性和天赋选项暂只有名称。本工具与 Owlcat Games、Paizo 无关。</p>
+ </footer>
+</div>
+<div id="io" hidden>
+ <div class="panel" style="max-width:640px;width:100%"><div class="ph"><h2>导出 / 导入</h2></div><div class="pb">
+  <p class="note" style="margin-top:0">复制下面的文本保存或分享；粘贴别人的文本后点“导入”。</p>
+  <textarea id="iot"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><button class="btn" id="bCopy">复制</button><button class="btn pri" id="bImp">导入</button><button class="btn" id="bClose">关闭</button><span class="note" id="iom"></span></div>
+ </div></div>
 </div>
 <script>
 {
-const AB=['str','dex','con','int','wis','cha'];
-const ABZ={str:'力量',dex:'敏捷',con:'体质',int:'智力',wis:'感知',cha:'魅力'};
-const COST={7:-4,8:-2,9:-1,10:0,11:1,12:2,13:3,14:5,15:7,16:10,17:13,18:17};
-const RACES=[
- {id:'human',zh:'人类',en:'Human',flex:1,feat:1,skill:1},
- {id:'halfelf',zh:'半精灵',en:'Half-Elf',flex:1},
- {id:'halforc',zh:'半兽人',en:'Half-Orc',flex:1},
- {id:'elf',zh:'精灵',en:'Elf',m:{dex:2,int:2,con:-2}},
- {id:'dwarf',zh:'矮人',en:'Dwarf',m:{con:2,wis:2,cha:-2}},
- {id:'gnome',zh:'侏儒',en:'Gnome',m:{con:2,cha:2,str:-2}},
- {id:'halfling',zh:'半身人',en:'Halfling',m:{dex:2,cha:2,str:-2}},
- {id:'aasimar',zh:'阿斯莫',en:'Aasimar',m:{wis:2,cha:2}},
- {id:'tiefling',zh:'提夫林',en:'Tiefling',m:{dex:2,int:2,cha:-2}},
- {id:'oread',zh:'岩裔',en:'Oread',m:{str:2,wis:2,cha:-2}},
- {id:'dhampir',zh:'半吸血鬼',en:'Dhampir',m:{dex:2,cha:2,con:-2}},
- {id:'kitsune',zh:'狐人',en:'Kitsune',m:{dex:2,cha:2,str:-2}}
-];
-const R=(a,b,s)=>{const r=[];for(let i=a;i<=b;i+=s)r.push(i);return r};
-const S_=(lv,type,label)=>({lv,type,label});
-// type: combat | teamwork | meta | any | text
-const CL=[
- {id:'fighter',zh:'战士',en:'Fighter',bab:'f',good:'F',hd:10,sk:2,s:[S_([1,...R(2,20,2)],'combat','战士奖励专长')],ft:{2:'勇气',3:'盔甲训练',5:'武器训练',19:'盔甲大师',20:'武器大师'},ar:['双手战士 Two-Handed Fighter','阿尔多里防御者 Aldori Defender','塔盾专家 Tower Shield Specialist']},
- {id:'barbarian',zh:'野蛮人',en:'Barbarian',bab:'f',good:'F',hd:12,sk:4,s:[S_(R(2,20,2),'text','狂暴之力 Rage Power')],ft:{1:'狂暴、快速移动',2:'直觉闪避',5:'精通直觉闪避',7:'伤害减免',11:'高等狂暴',14:'不屈意志',17:'不倦狂暴',20:'强大狂暴'},ar:['无懈狂战士 Invulnerable Rager','重甲巨兽 Armored Hulk','本能战士 Instinctual Warrior']},
- {id:'paladin',zh:'圣武士',en:'Paladin',bab:'f',good:'FW',hd:10,sk:2,cast:'four',ab:'cha',s:[S_(R(3,18,3),'text','慈悲 Mercy')],ft:{1:'惩恶、侦测邪恶',2:'圣恩（豁免+魅力）、圣疗',3:'勇气灵光',4:'引导能量、施法',5:'神圣联系',8:'坚定灵光',11:'正义灵光',14:'信念灵光',17:'正义灵光',20:'神圣斗士'},ar:['神圣守护者 Divine Guardian','圣光武士 Warrior of the Holy Light','救护骑士 Hospitaler']},
- {id:'ranger',zh:'游侠',en:'Ranger',bab:'f',good:'FR',hd:10,sk:6,cast:'four',ab:'wis',s:[S_([2,6,10,14,18],'combat','战斗风格专长'),S_([1,5,10,15,20],'text','宿敌 Favored Enemy')],ft:{1:'宿敌、追踪',3:'宿地、耐力',4:'猎人联系、施法',7:'林地行者',11:'追猎',12:'伪装',17:'林中无影',20:'大师猎手'},ar:['焰之守卫 Flamewarden','间谍专家 Espionage Expert','驯兽师 Beastmaster']},
- {id:'rogue',zh:'游荡者',en:'Rogue',bab:'m',good:'R',hd:8,sk:8,s:[S_(R(2,20,2),'text','游荡者天赋 Rogue Talent')],ft:{1:'偷袭 1d6（每奇数级+1d6）',2:'反射闪避',4:'直觉闪避',8:'精通直觉闪避',10:'高级天赋',20:'大师打击'},ar:['暴徒 Thug','秘法恶棍 Eldritch Scoundrel','匕首大师 Knife Master']},
- {id:'monk',zh:'武僧',en:'Monk',bab:'m',good:'FRW',hd:8,sk:4,s:[S_([1,2,6,10,14,18],'combat','武僧奖励专长')],ft:{1:'疾风连击、徒手打击、震慑拳、感知加 AC',3:'气池、迅捷步伐',5:'净体',7:'完整之身',9:'精通反射闪避',11:'金刚之体',13:'金刚之魂',15:'震颤掌',20:'完美之身'},ar:['龙鳞拳 Scaled Fist','宗师 Sensei','怒拳 Quarterstaff Master']},
- {id:'cavalier',zh:'骑士',en:'Cavalier',bab:'f',good:'F',hd:10,sk:4,s:[S_([6,12,18],'teamwork','团队奖励专长')],ft:{1:'挑战、骑团、坐骑',3:'冲锋',5:'坐骑之战',11:'强力冲锋',20:'至高骑士'},ar:['宪兵骑士 Gendarme','旗手 Standard Bearer']},
- {id:'slayer',zh:'杀手',en:'Slayer',bab:'f',good:'FR',hd:10,sk:6,s:[S_(R(2,20,2),'text','杀手天赋 Slayer Talent')],ft:{1:'研究目标、追踪',3:'偷袭 1d6（每 3 级+1d6）',7:'迅速研究',10:'高级天赋',20:'大师杀手'},ar:['先锋 Vanguard','狙击手 Sniper']},
- {id:'alchemist',zh:'炼金术士',en:'Alchemist',bab:'m',good:'FR',hd:8,sk:4,cast:'six',ab:'int',s:[S_(R(2,20,2),'text','炼金发现 Discovery')],ft:{1:'炸弹、炼金药剂、突变剂',2:'抗毒',14:'持久突变剂',18:'瞬时炼金',20:'大炼金术'},ar:['掷弹兵 Grenadier','活体解剖师 Vivisectionist','外科医生 Chirurgeon']},
- {id:'investigator',zh:'调查员',en:'Investigator',bab:'m',good:'RW',hd:8,sk:6,cast:'six',ab:'int',s:[S_(R(3,19,2),'text','调查员天赋 Investigator Talent')],ft:{1:'灵感、炼金',2:'毒药抗性',4:'研究打击',20:'真正灵感'},ar:['经验主义者 Empiricist']},
- {id:'inquisitor',zh:'审判者',en:'Inquisitor',bab:'m',good:'FW',hd:8,sk:6,cast:'six',ab:'wis',s:[S_(R(3,18,3),'teamwork','团队奖励专长')],ft:{1:'审判、领域、独断专断',5:'辨识',8:'二重审判',11:'迅速追踪',16:'三重审判',17:'屠杀',20:'真正审判'},ar:['神圣猎手 Sacred Huntsmaster','先知 Tactical Leader']},
- {id:'magus',zh:'魔战士',en:'Magus',bab:'m',good:'FW',hd:8,sk:2,cast:'six',ab:'int',arc:1,s:[S_(R(3,18,3),'text','魔战士秘法 Magus Arcana'),S_([5,11,17],'any','魔战士奖励专长')],ft:{1:'秘法池、法术战斗',2:'法术打击',4:'法术回忆',7:'中甲施法',10:'精通法术战斗',13:'重甲施法',16:'高等法术战斗',19:'高等法术回忆',20:'真正魔战士'},ar:['秘法射手 Eldritch Archer','剑圣 Sword Saint','咒法魔战士 Hexcrafter']},
- {id:'bard',zh:'吟游诗人',en:'Bard',bab:'m',good:'RW',hd:8,sk:6,cast:'six',ab:'cha',arc:1,s:[],ft:{1:'吟游诗歌（激励勇气）、博学',2:'多才多艺',8:'恐惧之歌',14:'冰冻韵律',20:'致命表演'},ar:['考古学家 Archaeologist','煽动者 Provocateur']},
- {id:'skald',zh:'吟唱诗人',en:'Skald',bab:'m',good:'FW',hd:8,sk:4,cast:'six',ab:'cha',arc:1,s:[S_(R(3,18,3),'text','狂暴之力 Rage Power')],ft:{1:'激昂之歌',5:'法术掠夺',20:'大师吟唱'},ar:['号角先驱 Herald of the Horn']},
- {id:'bloodrager',zh:'血怒者',en:'Bloodrager',bab:'f',good:'F',hd:10,sk:4,cast:'four',ab:'cha',arc:1,s:[S_([6,9,12,15,18],'any','血统奖励专长')],ft:{1:'血怒、血统',2:'直觉闪避',4:'施法',7:'伤害减免',11:'高等血怒',17:'不倦血怒',20:'强大血怒'},ar:['噬法者 Spelleater','钢血 Steelblood']},
- {id:'warpriest',zh:'战斗祭司',en:'Warpriest',bab:'m',good:'FW',hd:8,sk:2,cast:'six',ab:'wis',s:[S_(R(3,18,3),'combat','战斗祭司奖励专长')],ft:{1:'祝福、圣武器、神圣专长',4:'引导能量、武器圣化',7:'神圣护甲',20:'神圣化身'},ar:['神圣之拳 Sacred Fist','邪教领袖 Cult Leader']},
- {id:'cleric',zh:'牧师',en:'Cleric',bab:'m',good:'FW',hd:8,sk:2,cast:'prep9',ab:'wis',s:[],ft:{1:'引导能量、两个领域',4:'领域能力提升'},ar:['十字军 Crusader','教会神学家 Ecclesitheurge']},
- {id:'oracle',zh:'先知',en:'Oracle',bab:'m',good:'W',hd:8,sk:4,cast:'spont9',ab:'cha',s:[S_([1,3,7,11,15,19],'text','启示 Revelation')],ft:{1:'秘法（Mystery）、诅咒',20:'最终启示'},ar:['净化者 Purifier','探寻者 Seeker']},
- {id:'druid',zh:'德鲁伊',en:'Druid',bab:'m',good:'FW',hd:8,sk:4,cast:'prep9',ab:'wis',s:[],ft:{1:'自然联系、野性亲和',2:'林地行者',4:'野性变身、抵抗自然诱惑',9:'免疫毒素',13:'千面'},ar:['妖精语者 Feyspeaker','真界守护者 Defender of the True World']},
- {id:'hunter',zh:'猎人',en:'Hunter',bab:'m',good:'FR',hd:8,sk:6,cast:'six',ab:'wis',s:[S_(R(3,18,3),'teamwork','团队奖励专长')],ft:{1:'动物伙伴、动物焦点',3:'精准伙伴',8:'第二动物焦点',20:'大师猎人'},ar:['神圣猎人 Divine Hunter']},
- {id:'shifter',zh:'变身者',en:'Shifter',bab:'m',good:'FR',hd:10,sk:4,s:[],ft:{1:'化形面相、变身之爪',4:'野性变身'},ar:['狮鹫变身者 Griffon Shifter']},
- {id:'kineticist',zh:'元素使',en:'Kineticist',bab:'m',good:'FR',hd:8,sk:4,s:[S_([1,3,5,9,11,13,17,19],'text','灌注 Infusion'),S_(R(2,20,2),'text','野性天赋 Wild Talent')],ft:{1:'动能爆、元素防御、负荷',7:'扩展元素',15:'扩展元素',20:'全能'},ar:['动能骑士 Kinetic Knight','压倒之魂 Overwhelming Soul','心灵动能使 Psychokineticist']},
- {id:'shaman',zh:'萨满',en:'Shaman',bab:'m',good:'W',hd:8,sk:4,cast:'prep9',ab:'wis',s:[S_(R(2,20,2),'text','妖术 Hex')],ft:{1:'灵魂、灵魂动物',4:'游荡之灵',20:'灵魂之主'},ar:['往昔代言人 Speaker for the Past']},
- {id:'witch',zh:'女巫',en:'Witch',bab:'s',good:'W',hd:6,sk:2,cast:'prep9',ab:'int',arc:1,s:[S_([1,...R(2,20,2)],'text','妖术 Hex')],ft:{1:'魔宠、守护',10:'高等妖术',18:'大妖术'},ar:['地脉守护者 Ley Line Guardian','嘉罗娜之婆 Hag of Gyronna']},
- {id:'wizard',zh:'法师',en:'Wizard',bab:'s',good:'W',hd:6,sk:2,cast:'prep9',ab:'int',arc:1,s:[S_([5,10,15,20],'meta','法师奖励专长')],ft:{1:'奥术学派、魔宠或奥术联系'},ar:['萨希隆专精师 Thassilonian Specialist','秘法利用者 Exploiter Wizard']},
- {id:'sorcerer',zh:'术士',en:'Sorcerer',bab:'s',good:'W',hd:6,sk:2,cast:'spont9',ab:'cha',arc:1,s:[S_([7,13,19],'any','血统奖励专长')],ft:{1:'血统',3:'血统能力',9:'血统能力',15:'血统能力',20:'血统飞升'},ar:['天界术士 Empyreal Sorcerer','贤者术士 Sage Sorcerer','混血术士 Crossblooded']},
- {id:'arcanist',zh:'奥能师',en:'Arcanist',bab:'s',good:'W',hd:6,sk:2,cast:'spont9',ab:'int',arc:1,s:[S_(R(1,19,2),'text','奥能利用 Exploit')],ft:{1:'奥能池、奥能利用',9:'高等利用',20:'奥能大师'},ar:['秘法之源 Eldritch Font','血脉奥能师 Blood Arcanist']}
-];
-CL.forEach((c,i)=>{c.color=`hsl(${Math.round(i*360/CL.length*7)%360} 52% 42%)`});
-const CM=Object.fromEntries(CL.map(c=>[c.id,c]));
-// tags: c combat, g general, m metamagic, t teamwork
-const FT=[
- ['power_attack','猛力攻击','Power Attack','c',{str:13,bab:1}],
- ['furious_focus','狂怒专注','Furious Focus','c',{str:13,bab:1,f:['power_attack']}],
- ['cleave','顺势斩','Cleave','c',{str:13,bab:1,f:['power_attack']}],
- ['great_cleave','连环斩','Great Cleave','c',{str:13,bab:4,f:['cleave']}],
- ['cornugon','角魔重击','Cornugon Smash','c',{f:['power_attack']}],
- ['weapon_focus','武器专攻','Weapon Focus','c',{bab:1},1],
- ['weapon_spec','武器专精','Weapon Specialization','c',{f:['weapon_focus'],fighter:4},1],
- ['greater_wf','高等武器专攻','Greater Weapon Focus','c',{f:['weapon_focus'],fighter:8},1],
- ['greater_ws','高等武器专精','Greater Weapon Specialization','c',{f:['greater_wf','weapon_spec'],fighter:12},1],
- ['improved_crit','精通重击','Improved Critical','c',{bab:8},1],
- ['crit_focus','重击专攻','Critical Focus','c',{bab:9}],
- ['bleeding_crit','流血重击','Bleeding Critical','c',{bab:11,f:['crit_focus']}],
- ['dazzling','炫目展示','Dazzling Display','c',{f:['weapon_focus']}],
- ['shatter','粉碎防御','Shatter Defenses','c',{bab:6,f:['dazzling']}],
- ['dodge','闪避','Dodge','c',{dex:13}],
- ['mobility','灵活移动','Mobility','c',{dex:13,f:['dodge']}],
- ['spring','跳跃攻击','Spring Attack','c',{dex:13,bab:4,f:['mobility']}],
- ['combat_reflexes','战斗反射','Combat Reflexes','c',{}],
- ['improved_init','先攻强化','Improved Initiative','c',{}],
- ['blind_fight','盲斗','Blind-Fight','c',{}],
- ['weapon_finesse','武器娴熟','Weapon Finesse','c',{}],
- ['twf','双武器战斗','Two-Weapon Fighting','c',{dex:15}],
- ['itwf','精通双武器战斗','Improved Two-Weapon Fighting','c',{dex:17,bab:6,f:['twf']}],
- ['gtwf','高等双武器战斗','Greater Two-Weapon Fighting','c',{dex:19,bab:11,f:['itwf']}],
- ['double_slice','双重劈砍','Double Slice','c',{dex:15,f:['twf']}],
- ['tw_defense','双武器防御','Two-Weapon Defense','c',{dex:15,f:['twf']}],
- ['pbs','近距射击','Point-Blank Shot','c',{}],
- ['precise','精准射击','Precise Shot','c',{f:['pbs']}],
- ['rapid','快速射击','Rapid Shot','c',{dex:13,f:['pbs']}],
- ['manyshot','多重射击','Manyshot','c',{dex:17,bab:6,f:['rapid']}],
- ['deadly_aim','精确瞄准','Deadly Aim','c',{dex:13,bab:1}],
- ['ips','精通精准射击','Improved Precise Shot','c',{dex:19,bab:11,f:['precise']}],
- ['vital','致命打击','Vital Strike','c',{bab:6}],
- ['ivital','精通致命打击','Improved Vital Strike','c',{bab:11,f:['vital']}],
- ['gvital','高等致命打击','Greater Vital Strike','c',{bab:16,f:['ivital']}],
- ['expertise','精明防御','Combat Expertise','c',{int:13}],
- ['imp_trip','精通绊摔','Improved Trip','c',{int:13,f:['expertise']}],
- ['imp_disarm','精通缴械','Improved Disarm','c',{int:13,f:['expertise']}],
- ['ius','徒手打击强化','Improved Unarmed Strike','c',{}],
- ['stunning','震慑拳','Stunning Fist','c',{dex:13,wis:13,bab:8,f:['ius']}],
- ['shield_focus','盾牌专攻','Shield Focus','c',{bab:1}],
- ['lunge','突进','Lunge','c',{bab:6}],
- ['arcane_strike','奥能打击','Arcane Strike','c',{arc:1}],
- ['outflank','包抄','Outflank','ct',{bab:4}],
- ['precise_strike','精准打击','Precise Strike','ct',{dex:13,bab:1}],
- ['toughness','坚韧','Toughness','g',{}],
- ['iron_will','钢铁意志','Iron Will','g',{}],
- ['great_fort','强韧体魄','Great Fortitude','g',{}],
- ['light_ref','闪电反射','Lightning Reflexes','g',{}],
- ['skill_focus','技能专攻','Skill Focus','g',{},1],
- ['spell_focus','法术专攻','Spell Focus','g',{cl:1},1],
- ['g_spell_focus','高等法术专攻','Greater Spell Focus','g',{cl:1,f:['spell_focus']},1],
- ['spell_pen','法术穿透','Spell Penetration','g',{cl:1}],
- ['g_spell_pen','高等法术穿透','Greater Spell Penetration','g',{cl:1,f:['spell_pen']}],
- ['combat_casting','战斗施法','Combat Casting','g',{cl:1}],
- ['augment_summon','强化召唤','Augment Summoning','g',{cl:1,f:['spell_focus']}],
- ['empower','法术强效','Empower Spell','m',{cl:1}],
- ['maximize','法术极效','Maximize Spell','m',{cl:1}],
- ['quicken','法术瞬发','Quicken Spell','m',{cl:1}],
- ['extend','法术延时','Extend Spell','m',{cl:1}],
- ['persistent','法术持久','Persistent Spell','m',{cl:1}],
- ['reach','法术远距','Reach Spell','m',{cl:1}],
- ['selective','选择性法术','Selective Spell','m',{cl:1}],
- ['extra_rage','额外狂暴','Extra Rage','g',{cls:['barbarian','bloodrager','skald']},1],
- ['extra_lay','额外圣疗','Extra Lay On Hands','g',{cls:['paladin']},1],
- ['extra_channel','额外引导','Extra Channel','g',{cls:['cleric','paladin','warpriest']},1]
-].map(([id,zh,en,t,p,rep])=>({id,zh,en,t,p,rep:!!rep}));
-const FM=Object.fromEntries(FT.map(f=>[f.id,f]));
-const MF=[
- ['power_attack','猛力攻击'],['weapon_focus','武器专攻'],['weapon_spec','武器专精'],['improved_crit','精通重击'],['toughness','坚韧'],['improved_init','先攻强化'],['twf','双武器战斗'],['dodge','闪避'],['deadly_aim','精确瞄准'],['vital','致命打击'],['cleave','顺势斩'],['rapid','快速射击'],['iron_will','钢铁意志'],['great_fort','强韧体魄'],['light_ref','闪电反射'],['spell_focus','法术专攻'],['spell_pen','法术穿透'],['combat_casting','战斗施法']
-].map(([b,zh])=>({id:'m_'+b,base:b,zh:zh+'（神话）',en:FM[b].en+' (Mythic)'}));
-MF.push({id:'m_extra_ability',zh:'额外神话能力',en:'Extra Mythic Ability'},{id:'m_extra_power',zh:'额外神话能量',en:'Extra Mythic Power'});
-const MFM=Object.fromEntries(MF.map(f=>[f.id,f]));
-const PATHS=[
- {id:'angel',zh:'天使',en:'Angel',c:'#d9a521',d:'神圣施法与守护：天使之剑、治疗与增益光环，偏向施法者和团队支援。'},
- {id:'demon',zh:'恶魔',en:'Demon',c:'#b3261e',d:'恶魔之怒与恶魔面相，近战爆发强，阵营会偏混乱。'},
- {id:'lich',zh:'巫妖',en:'Lich',c:'#5d6b3a',d:'亡灵与负能量，召唤不死仆从，偏向施法者。'},
- {id:'aeon',zh:'永世者',en:'Aeon',c:'#3e6fb0',d:'秩序与审判：永世者凝视、驱散与规则类能力，近战远程皆可。'},
- {id:'azata',zh:'阿扎塔',en:'Azata',c:'#c0569a',d:'自由与艺术：超凡表演、阿扎塔之歌，带龙伙伴。'},
- {id:'trickster',zh:'诡术师',en:'Trickster',c:'#7a52b8',d:'技能与运气：诡术技能大幅强化，玩法自由。'},
- {id:'legend',zh:'传奇',en:'Legend',c:'#8a7a6a',d:'放弃大部分神话力量，换取更高的职业等级上限（细节未核对）。'},
- {id:'golddragon',zh:'金龙',en:'Gold Dragon',c:'#e0b84a',d:'隐藏道途，需满足剧情条件后由善良道途转入（条件未核对）。'},
- {id:'swarm',zh:'行走之群',en:'Swarm-That-Walks',c:'#6b4a2a',d:'隐藏道途，需满足剧情条件后转入（条件未核对）。'}
-];
-const PM=Object.fromEntries(PATHS.map(p=>[p.id,p]));
-const MAB=['充沛施法 Abundant Casting','持久法术 Enduring Spells','高等持久法术 Greater Enduring Spells','元素弹幕 Elemental Barrage','第二血统 Second Bloodline','血统飞升 Bloodline Ascendance','常备不懈 Ever Ready','不可阻挡 Unstoppable','额外神话能量'];
-
-const blank=()=>({name:'',race:'human',flex:'str',base:{str:10,dex:10,con:10,int:10,wis:10,cha:10},arch:{},lv:Array.from({length:20},()=>({c:'',p:{},a:''})),path:'',path2:'',path2at:6,m:Array.from({length:10},()=>({ab:'',f:'',a:''}))});
-const fill=(cls,picks,asi)=>{const b=blank();b.lv.forEach((l,i)=>{l.c=typeof cls==='function'?cls(i+1):cls;l.p=picks[i+1]||{};if((i+1)%4===0)l.a=asi});return b};
-const PRESETS={
- fighter:()=>{const b=fill('fighter',{1:{g:'improved_init',h:'power_attack',c0:'weapon_focus'},2:{c0:'furious_focus'},3:{g:'toughness'},4:{c0:'weapon_spec'},5:{g:'dazzling'},6:{c0:'cleave'},7:{g:'shatter'},8:{c0:'improved_crit'},9:{g:'iron_will'},10:{c0:'greater_wf'},11:{g:'crit_focus'},12:{c0:'greater_ws'},13:{g:'vital'},14:{c0:'bleeding_crit'},15:{g:'great_fort'},16:{c0:'great_cleave'},17:{g:'combat_reflexes'},18:{c0:'lunge'},19:{g:'blind_fight'},20:{c0:'ivital'}},'str');b.name='双手战士';b.base={str:17,dex:14,con:14,int:10,wis:12,cha:10};b.arch={fighter:'双手战士 Two-Handed Fighter'};b.path='angel';b.m.forEach((r,i)=>{const k=i+1;if(k%2)r.f=['m_power_attack','m_weapon_focus','m_improved_crit','m_toughness','m_weapon_spec'][(k-1)/2];else r.a=k<=6?'str':'con'});return b},
- wizard:()=>{const b=fill('wizard',{1:{g:'spell_focus',h:'spell_pen'},3:{g:'g_spell_focus'},5:{g:'combat_casting',c0:'extend'},7:{g:'g_spell_pen'},9:{g:'quicken'},10:{c0:'empower'},11:{g:'toughness'},13:{g:'maximize'},15:{g:'improved_init',c0:'persistent'},17:{g:'reach'},19:{g:'selective'}},'int');b.name='死灵法师';b.base={str:7,dex:14,con:14,int:18,wis:12,cha:10};b.arch={wizard:'萨希隆专精师 Thassilonian Specialist'};b.path='lich';b.m.forEach((r,i)=>{const k=i+1;if(k%2)r.f=['m_spell_focus','m_spell_pen','m_extra_power','m_combat_casting','m_improved_init'][(k-1)/2];else r.a='int'});b.m[0].ab='充沛施法 Abundant Casting';b.m[1].ab='持久法术 Enduring Spells';return b},
- mc:()=>{const b=fill(l=>l<=2?'paladin':'magus',{1:{g:'weapon_focus',h:'power_attack'},3:{g:'arcane_strike'},5:{g:'improved_init'},7:{g:'improved_crit'},9:{g:'crit_focus'},11:{g:'toughness'},13:{g:'combat_casting'},15:{g:'dazzling'},17:{g:'shatter'},19:{g:'iron_will'}},'int');b.name='圣魔';b.base={str:16,dex:12,con:14,int:14,wis:7,cha:14};b.lv[3].a='str';b.lv[7].a='str';b.path='aeon';b.m.forEach((r,i)=>{const k=i+1;if(k%2)r.f=['m_power_attack','m_weapon_focus','m_improved_crit','m_toughness','m_extra_ability'][(k-1)/2];else r.a='str'});return b}
-};
-let S;
-try{S=JSON.parse(localStorage.getItem('wotr-planner-v1')||'null')}catch(e){S=null}
-const hotData=window.claude?.hot?.data;
-if(hotData&&hotData.lv)S=hotData;
-if(!S||!S.lv)S=PRESETS.fighter();
-const save=()=>{try{localStorage.setItem('wotr-planner-v1',JSON.stringify(S))}catch(e){}};
-window.claude?.hot?.snapshot?.(()=>S);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const mod=v=>Math.floor((v-10)/2);
-const sg=n=>(n>=0?'+':'')+n;
-const babOf=(t,l)=>t==='f'?l:t==='m'?Math.floor(l*3/4):Math.floor(l/2);
-const saveOf=(g,l)=>g?2+Math.floor(l/2):Math.floor(l/3);
-const clOf=(c,l)=>!c.cast?0:c.cast==='four'?Math.max(0,l-3):l;
-const spellLv=(c,l)=>{if(!c.cast)return 0;const t={prep9:l=>Math.min(9,Math.ceil(l/2)),spont9:l=>Math.min(9,Math.max(1,Math.floor(l/2))),six:l=>l<1?0:Math.min(6,1+Math.floor((l-1)/3)),four:l=>l<4?0:Math.min(4,1+Math.floor((l-4)/3))};return t[c.cast](l)};
-const race=()=>RACES.find(r=>r.id===S.race)||RACES[0];
-const raceMod=s=>{const r=race();return r.flex?(S.flex===s?2:0):(r.m?.[s]||0)};
-const spent=()=>AB.reduce((a,s)=>a+COST[S.base[s]],0);
+const AB=['str','dex','con','int','wis','cha'],ABZ={str:'力量',dex:'敏捷',con:'体质',int:'智力',wis:'感知',cha:'魅力'};
+const COST={7:-4,8:-2,9:-1,10:0,11:1,12:2,13:3,14:5,15:7,16:10,17:13,18:17};
+const CATZ={Weapon:'武器',Class:'职业',Magic:'法术',Racial:'种族',UnarmedCombat:'徒手',Miscellaneous:'其他',ArmourAndShield:'盔甲与盾牌',Ranged:'远程',CombatManoeuvres:'战技',Teamwork:'团队',Skill:'技能',MountedCombat:'骑乘'};
+const SKZ={persuasion:'说服',mobility:'灵活移动',perception:'察觉','knowledge-arcana':'奥秘知识','knowledge-world':'世界知识',stealth:'潜行','lore-religion':'宗教知识','lore-nature':'自然知识',athletics:'运动',trickery:'诡术','use-magic-device':'使用魔法装置'};
+const mod=v=>Math.floor((v-10)/2),sg=n=>(n>=0?'+':'')+n;
+let D,S,cur={t:'lv',i:0,step:0},foc=null,q='',onlyOk=false,cat='';
+const blank=()=>({v:2,name:'',race:'human',flex:'str',base:{str:10,dex:10,con:10,int:10,wis:10,cha:10},arch:{},lv:Array.from({length:20},()=>({c:'',p:{},a:''})),path:'',path2:'',m:Array.from({length:10},()=>({p:{}}))});
+const save=()=>{try{localStorage.setItem('wotr-planner-v2',JSON.stringify(S))}catch(e){}};
 
-function compute(){
- const rows=[];const cls={};
- for(let i=0;i<20;i++){
-  const L=S.lv[i],lvl=i+1,c=CM[L.c];
-  if(c)cls[c.id]=(cls[c.id]||0)+1;
-  const st={};AB.forEach(s=>{st[s]=S.base[s]+raceMod(s)+S.lv.slice(0,lvl).filter((x,j)=>(j+1)%4===0&&x.a===s).length*2/2});
-  const snap={...cls};
-  let bab=0,fo=0,re=0,wi=0,cl=0,arc=0;
-  for(const k in snap){const C=CM[k],l=snap[k];bab+=babOf(C.bab,l);fo+=saveOf(C.good.includes('F'),l);re+=saveOf(C.good.includes('R'),l);wi+=saveOf(C.good.includes('W'),l);const x=clOf(C,l);cl=Math.max(cl,x);if(C.arc&&x>0)arc=1}
-  const slots=[];
-  if(lvl%2)slots.push({id:'g',type:'any',label:'通用专长'});
-  if(lvl===1&&race().feat)slots.push({id:'h',type:'any',label:'人类奖励专长'});
-  if(c)c.s.forEach((s,k)=>{if(s.lv.includes(snap[c.id]))slots.push({id:'c'+k,type:s.type,label:s.label})});
-  rows.push({lvl,c,cl0:c?snap[c.id]:0,st,snap,bab,fo,re,wi,cl,arc,slots,feat:c?.ft[snap[c.id]]||''});
+// ---------- names ----------
+const nm={
+ feat:k=>D.feats[k]?.z||k, feature:k=>D.fe[k]||D.opt[k]?.z||D.feats[k]?.z||k, option:k=>D.opt[k]?.z||D.fe[k]||k, archetype:k=>D.arch[k]?.z||k,
+ race:k=>D.races[k]?.z||k, mythicability:k=>D.ma[k]?.z||k, selection:k=>D.sel[k]?.z||k, cls:k=>D.cls[k]?.z||k
+};
+const itemName=(kind,k)=>kind==='f'?nm.feat(k):kind==='o'?nm.option(k):kind==='ma'?nm.mythicability(k):kind==='mf'?(D.mf[k]?.z||k):k;
+const itemEn=(kind,k)=>kind==='f'?D.feats[k]?.e:kind==='o'?D.opt[k]?.e:kind==='ma'?D.ma[k]?.e:kind==='mf'?D.mf[k]?.e:'';
+const itemReq=(kind,k)=>kind==='f'?D.feats[k]?.r:kind==='o'?D.opt[k]?.r:kind==='ma'?D.ma[k]?.r:kind==='mf'?D.mf[k]?.r:null;
+const itemDesc=(kind,k)=>kind==='f'?D.feats[k]?.d:kind==='ma'?D.ma[k]?.d:kind==='mf'?D.mf[k]?.d:'';
+
+// ---------- conditions ----------
+function has(ctx,kind,k){
+ if(kind==='feat')return (ctx.feat[k]||0)>0;
+ if(kind==='feature')return ctx.feature.has(k)||(ctx.feat[k]||0)>0;
+ if(kind==='option')return ctx.option.has(k);
+ if(kind==='archetype')return ctx.arch.has(k);
+ if(kind==='race')return S.race===k;
+ if(kind==='mythicability')return ctx.ma.has(k);
+ if(kind==='selection')return ctx.sel.has(k);
+ return true;
+}
+function ev(c,ctx){
+ switch(c[0]){
+  case 'has':return has(ctx,c[1],c[2]);
+  case 'stat':return ctx.st[c[1]]>=c[2];
+  case 'bab':return ctx.bab>=c[1];
+  case 'skill':return true;
+  case 'cl':return (ctx.cls[c[1]]||0)>=c[2];
+  case 'arl':return ctx.arch.has(c[1])&&(ctx.cls[(D.arch[c[1]]||{}).c]||0)>=c[2];
+  case 'lvl':return ctx.lvl>=c[1];
+  case 'any':return c[1].some(x=>ev(x,ctx));
+  case 'all':return c[1].every(x=>ev(x,ctx));
+  case 'not':return !ev(c[1],ctx);
+  case 'rank':return c[1]==='feat'?(ctx.feat[c[2]]||0)>=c[3]:has(ctx,c[1],c[2]);
+  case 'atleast':return c[2].filter(f=>has(ctx,f[0],f[1])).length>=c[1];
+  case 'caster':return (c[1]==='Arcane'?ctx.spA:ctx.spD)>0;
+  case 'casterlv':return (c[1]==='Arcane'?ctx.spA:ctx.spD)>=c[2];
  }
- // feat validation
- const taken=[];
- rows.forEach((r,i)=>r.slots.forEach(s=>{const v=S.lv[i].p[s.id];if(v&&s.type!=='text'&&FM[v])taken.push({id:v,i,slot:s.id})}));
- rows.forEach((r,i)=>{r.warn={};r.slots.forEach(s=>{const v=S.lv[i].p[s.id];if(!v||s.type==='text'||!FM[v])return;const have=new Set(taken.filter(t=>t.i<=i&&!(t.i===i&&t.slot===s.id)).map(t=>t.id));const w=check(FM[v],r,have);if(!FM[v].rep&&taken.filter(t=>t.id===v).length>1)w.push('重复选择');if(s.type==='combat'&&!FM[v].t.includes('c'))w.push('这个位置只能选战斗专长');if(s.type==='teamwork'&&!FM[v].t.includes('t'))w.push('这个位置只能选团队专长');if(s.type==='meta'&&!FM[v].t.includes('m'))w.push('这个位置只能选超魔专长');if(w.length)r.warn[s.id]=w})});
- return {rows,taken};
+ return true;
 }
-function check(f,r,have){
- const p=f.p,w=[];
- AB.forEach(s=>{if(p[s]&&r.st[s]<p[s])w.push(`需要${ABZ[s]} ${p[s]}（当前 ${r.st[s]}）`)});
- if(p.bab&&r.bab<p.bab)w.push(`需要 BAB +${p.bab}（当前 +${r.bab}）`);
- if(p.cl&&r.cl<p.cl)w.push('需要能施法');
- if(p.arc&&!r.arc)w.push('需要能施放奥术法术');
- if(p.fighter&&(r.snap.fighter||0)<p.fighter)w.push(`需要战士 ${p.fighter} 级`);
- if(p.cls&&!p.cls.some(c=>r.snap[c]))w.push('需要 '+p.cls.map(c=>CM[c].zh).join('/')+' 职业');
- (p.f||[]).forEach(x=>{if(!have.has(x))w.push('需要先有「'+FM[x].zh+'」')});
- return w;
+function txt(c){
+ switch(c[0]){
+  case 'has':{const f={feat:'专长',feature:'特性',option:'',archetype:'子职',race:'种族',mythicability:'神话能力',selection:'',deity:'信仰'}[c[1]]??'';
+   if(c[1]==='deity')return '信仰特定神祇（不检查）';
+   return (f?f+'「':'「')+(nm[c[1]]?nm[c[1]](c[2]):c[2])+'」';}
+  case 'stat':return ABZ[c[1]]+' '+c[2];
+  case 'bab':return 'BAB +'+c[1];
+  case 'skill':return (SKZ[c[1]]||c[1])+' '+c[2]+' 级（不检查技能）';
+  case 'cl':return nm.cls(c[1])+' '+c[2]+' 级';
+  case 'arl':return nm.archetype(c[1])+' '+c[2]+' 级';
+  case 'lvl':return '角色等级 '+c[1];
+  case 'any':return '以下任一：'+c[1].map(txt).join(' / ');
+  case 'all':return c[1].map(txt).join('，');
+  case 'not':return c[1][0]==='rank'?'未达到可选次数上限':'不能有'+txt(c[1]);
+  case 'rank':return txt(['has',c[1],c[2]]);
+  case 'atleast':return '至少 '+c[1]+' 项：'+c[2].map(f=>txt(['has',f[0],f[1]])).join(' / ');
+  case 'caster':return '能施放'+(c[1]==='Arcane'?'奥术':'神术')+'法术';
+  case 'casterlv':return '能施放 '+c[2]+' 环'+(c[1]==='Arcane'?'奥术':'神术')+'法术';
+ }
+ return '';
 }
-function finals(D){
- const last=D.rows[19];const st={...last.st};
- S.m.forEach((r,i)=>{if((i+1)%2===0&&r.a)st[r.a]+=2});
- return st;
-}
-function featOpts(type,val){
- const list=FT.filter(f=>type==='combat'?f.t.includes('c'):type==='teamwork'?f.t.includes('t'):type==='meta'?f.t.includes('m'):true);
- const g={c:'战斗',g:'通用',m:'超魔'};
- let h='<option value="">— 未选 —</option>';
- ['c','g','m'].forEach(k=>{const xs=list.filter(f=>f.t[0]===k);if(xs.length)h+=`<optgroup label="${g[k]}">`+xs.map(f=>`<option value="${f.id}"${f.id===val?' selected':''}>${f.zh} ${f.en}</option>`).join('')+'</optgroup>'});
- return h;
-}
-const clsOpts=v=>'<option value="">— 选择职业 —</option>'+CL.map(c=>`<option value="${c.id}"${c.id===v?' selected':''}>${c.zh} ${c.en}</option>`).join('');
-const abOpts=(v,none)=>`<option value="">${none}</option>`+AB.map(s=>`<option value="${s}"${s===v?' selected':''}>${ABZ[s]}</option>`).join('');
+const unk=c=>c[0]==='skill'||(c[0]==='has'&&c[1]==='deity');
 
-function render(){
- const D=compute(),R2=D.rows;
- // character
- $('cname').value=S.name||'';
- $('race').innerHTML=RACES.map(r=>`<option value="${r.id}"${r.id===S.race?' selected':''}>${r.zh} ${r.en}${r.m?' ('+Object.entries(r.m).map(([k,v])=>ABZ[k]+sg(v)).join(' ')+')':' (+2 任选)'}</option>`).join('');
- $('flexwrap').hidden=!race().flex;
- $('flex').innerHTML=AB.map(s=>`<option value="${s}"${s===S.flex?' selected':''}>${ABZ[s]}</option>`).join('');
- const left=25-spent();$('pts').textContent=left;$('pts').className='pts'+(left<0?' bad':'');
- const FS=finals(D);
- $('stats').innerHTML=AB.map(s=>`<div class="st"><span>${ABZ[s]}</span><button class="pm" data-ab="${s}" data-d="-1" aria-label="${ABZ[s]}减少">−</button><b>${S.base[s]}</b><button class="pm" data-ab="${s}" data-d="1" aria-label="${ABZ[s]}增加">+</button><span class="fin">→ ${FS[s]} (${sg(mod(FS[s]))})</span></div>`).join('');
- // archetypes
- const used=[...new Set(S.lv.map(l=>l.c).filter(Boolean))];
- $('arch').innerHTML=used.length?`<h2>原型</h2><div class="panel"><div class="grid2">${used.map(id=>{const c=CM[id];return `<label class="f"><span><i class="chip" style="background:${c.color}"></i>${c.zh} 原型</span><select data-arch="${id}"><option value="">无（原版职业）</option>${c.ar.map(a=>`<option${S.arch[id]===a?' selected':''}>${esc(a)}</option>`).join('')}</select></label>`}).join('')}</div><p class="note">原型只作记录，本版不改变职业特性和专长位。</p></div>`:'';
- // levels
- $('levels').innerHTML=R2.map((r,i)=>{
-  const L=S.lv[i];
-  const slots=r.slots.map(s=>{const v=L.p[s.id]||'';const w=r.warn[s.id];return `<div class="slot"><span class="k">${s.label}</span>${s.type==='text'?`<input type="text" data-lv="${i}" data-slot="${s.id}" value="${esc(v)}" placeholder="填写名称">`:`<select data-lv="${i}" data-slot="${s.id}">${featOpts(s.type,v)}</select>`}${w?`<span class="w">⚠ ${w.map(esc).join('；')}</span>`:''}</div>`}).join('');
-  const asi=r.lvl%4===0?`<div class="slot asi"><span class="k">属性 +1</span><select data-asi="${i}">${abOpts(L.a,'— 未选 —')}</select></div>`:'';
-  return `<div class="lv" id="lv${r.lvl}"><div class="badge">${r.lvl}<small>BAB +${r.bab}</small></div><div><select data-cls="${i}" aria-label="第${r.lvl}级职业">${clsOpts(L.c)}</select>${r.c?`<div class="feat"><i class="chip" style="background:${r.c.color}"></i>${r.c.zh} ${r.cl0} 级${S.arch[r.c.id]?' · '+esc(S.arch[r.c.id].split(' ')[0]):''}${r.feat?'：<em>'+r.feat+'</em>':''}</div>`:'<div class="feat w">未选择职业</div>'}</div><div class="slots">${slots||'<span class="note" style="margin:0">本级没有专长位</span>'}${asi}</div></div>`;
- }).join('');
- // mythic
- const p2at=+S.path2at||6;
- $('path').innerHTML='<option value="">— 未选 —</option>'+PATHS.slice(0,6).map(p=>`<option value="${p.id}"${p.id===S.path?' selected':''}>${p.zh} ${p.en}</option>`).join('');
- $('path2').innerHTML='<option value="">不转入</option>'+PATHS.slice(6).map(p=>`<option value="${p.id}"${p.id===S.path2?' selected':''}>${p.zh} ${p.en}</option>`).join('');
- $('path2at').innerHTML=R(2,10,1).map(n=>`<option${n===p2at?' selected':''}>${n}</option>`).join('');
- $('path2at').disabled=!S.path2;
- $('pathdesc').textContent=[S.path&&PM[S.path].zh+'：'+PM[S.path].d,S.path2&&PM[S.path2].zh+'：'+PM[S.path2].d].filter(Boolean).join(' ')||'选择道途后显示简介。道途在游戏里随剧情解锁，这里不限制。';
- const pathAt=k=>S.path2&&k>=p2at?S.path2:S.path;
- const allF=new Set(D.taken.map(t=>t.id));
- const fctx={...R2[19],st:finals(D)};
- $('mythic').innerHTML=S.m.map((m,i)=>{
-  const k=i+1,p=PM[pathAt(k)];
-  let fx='';
-  if(k%2){const have=new Set([...allF,...S.m.slice(0,i).map(x=>x.f)]);let w=[];if(m.f){if(MFM[m.f]){if(MFM[m.f].base&&!have.has(MFM[m.f].base))w.push('需要先有普通版「'+FM[MFM[m.f].base].zh+'」');if(S.m.filter(x=>x.f===m.f).length>1&&!/extra/.test(m.f))w.push('重复选择')}else if(FM[m.f]){w=check(FM[m.f],fctx,have);if(allF.has(m.f)&&!FM[m.f].rep)w.push('职业等级里已选过')}}
-   fx=`<div class="slot"><span class="k">神话专长（也可选普通专长）</span><select data-mf="${i}"><option value="">— 未选 —</option><optgroup label="神话专长">${MF.map(f=>`<option value="${f.id}"${f.id===m.f?' selected':''}>${f.zh} ${f.en}</option>`).join('')}</optgroup><optgroup label="普通专长">${FT.map(f=>`<option value="${f.id}"${f.id===m.f?' selected':''}>${f.zh} ${f.en}</option>`).join('')}</optgroup></select>${w.length?`<span class="w">⚠ ${w.map(esc).join('；')}</span>`:''}</div>`}
-  else fx=`<div class="slot asi"><span class="k">属性 +2</span><select data-ma="${i}">${abOpts(m.a,'— 未选 —')}</select></div>`;
-  return `<div class="mrow"><div class="badge">${k}<small>${p?p.zh:'未选道途'}</small></div><div class="slot"><span class="k">神话能力</span><input type="text" list="mabl" data-mab="${i}" value="${esc(m.ab)}" placeholder="填写神话能力名"></div><div>${fx}</div></div>`;
- }).join('')+`<datalist id="mabl">${MAB.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>`;
- renderSummary(D);
+// ---------- engine ----------
+const babOf=(t,n)=>t==='Full'?n:t==='ThreeQuarters'?Math.floor(n*3/4):Math.floor(n/2);
+const svOf=(g,n)=>g==='Good'?2+Math.floor(n/2):Math.floor(n/3);
+function clsRow(c,n){const C=D.cls[c];const a=S.arch[c]&&D.arch[S.arch[c]]&&D.arch[S.arch[c]].c===c?D.arch[S.arch[c]]:null;const base=C.L.find(r=>r.l===n)||{l:n};const ar=a&&a.L.find(r=>r.l===n);return {row:ar?Object.assign({sp:base.sp,sa:base.sa},ar):base,a}}
+function newCtx(){return {feat:{},feature:new Set(),option:new Set(),arch:new Set(),ma:new Set(),sel:new Set(),cls:{},st:{},bab:0,lvl:0,spA:0,spD:0}}
+function slotItems(sel){const s=D.sel[sel];if(!s)return {kind:'o',items:[]};return {kind:s.k,items:s.i,ig:s.ig}}
+function compute(stop){
+ const ctx=newCtx(),L=[],optPicked=[];const race=D.races[S.race];
+ const stat=lvl=>{const o={};AB.forEach(a=>{o[a]=S.base[a]+(race.m[a]||0)+(race.m.any&&S.flex===a?race.m.any:0)});for(let j=4;j<=lvl;j+=4){const a=S.lv[j-1].a;if(a)o[a]+=1}return o};
+ const addPick=(slot,v,info)=>{
+  if(!v)return;const k=slot.kind;
+  if(k==='f'){ctx.feat[v]=(ctx.feat[v]||0)+1}
+  else if(k==='o'){ctx.option.add(v);ctx.sel.add(slot.sel);const o=D.opt[v];if(o&&o.L)optPicked.push({k:v,sel:slot.sel,last:-1,o})}
+  else if(k==='ma'){ctx.ma.add(v)}
+  else if(k==='mf'){ctx.feat[v]=(ctx.feat[v]||0)+1}
+  ctx.sel.add(slot.sel);
+ };
+ const validate=(slot,v)=>{
+  const w=[];if(!v)return w;const k=slot.kind;
+  const list=slot.items;if(list&&!list.includes(v))w.push('这个位置不能选它');
+  if(k==='f'||k==='mf'){const F=k==='f'?D.feats[v]:D.mf[v];const n=ctx.feat[v]||0;if(n>0&&!(F&&F.rep))w.push('已经拥有');if(F&&F.rep&&F.n>1&&n>=F.n)w.push('已达到可选次数上限')}
+  if(k==='o'&&ctx.option.has(v))w.push('已经拥有');
+  if(k==='ma'&&ctx.ma.has(v))w.push('已经拥有');
+  if(!slot.ig){const r=itemReq(k,v);if(r)r.forEach(c=>{if(!ev(c,ctx))w.push('需要'+txt(c))})}
+  return w;
+ };
+ const runSlots=(slots,store,info,tag)=>{for(let j=0;j<slots.length;j++){const s=slots[j];if(stop&&stop.tag===tag&&stop.id===s.id){stop.ctx=ctx;throw stop}const v=store[s.id];s.w=validate(s,v);s.v=v;addPick(s,v,info);if(v&&s.kind==='mf'&&D.mf[v]&&D.mf[v].sel){const x=D.sel[D.mf[v].sel];if(x)slots.splice(j+1,0,mkSlot('x'+j+':'+D.mf[v].sel,D.mf[v].sel,'神话专长赠送：'+x.z))}optGrants(slots)}};
+ const optCounter=o=>{const cs=(o.o.h&&o.o.h.length?o.o.h:(D.sel[o.sel]&&D.sel[o.sel].ol)||[]);return cs.length?cs.reduce((a,c)=>a+(ctx.cls[c]||0),0):ctx.lvl};
+ let curSlots=null,curFeatures=null;
+ const optGrants=slots=>{for(const o of optPicked){const n=optCounter(o);for(const r of o.o.L){if(r.l>o.last&&r.l<=n){(r.f||[]).forEach(f=>{ctx.feature.add(f);curFeatures&&curFeatures.push(f)});(r.ft||[]).forEach(f=>ctx.feat[f]=(ctx.feat[f]||0)+1);(r.s||[]).forEach((s,k)=>{if(D.sel[s])slots.push(mkSlot('o:'+o.k+':'+r.l+':'+k,s,D.sel[s].z+'（'+nm.option(o.k)+'）'))})}}o.last=Math.max(o.last,n)}};
+ const mkSlot=(id,sel,label)=>{const x=slotItems(sel);return {id,sel,label:label||D.sel[sel]?.z||sel,kind:x.kind,items:x.items,ig:x.ig}};
+ const mythAt={};D.prog.forEach((cl,r)=>{(mythAt[cl]=mythAt[cl]||[]).push(r+1)});
+ const pathFor=r=>{const p2=S.path2&&D.paths[S.path2];if(p2&&r>p2.sw)return S.path2;return S.path};
+ const M=[];
+ let hp=0;
+ for(let i=0;i<20;i++){
+  const lvl=i+1,c=S.lv[i].c,st=stat(lvl);ctx.lvl=lvl;ctx.st=st;
+  const info={lvl,c,slots:[],feats:[],features:[],asi:lvl%4===0};
+  curFeatures=info.features;
+  if(c&&D.cls[c]){
+   ctx.cls[c]=(ctx.cls[c]||0)+1;const n=ctx.cls[c];info.n=n;
+   const {row,a}=clsRow(c,n);info.a=a?S.arch[c]:'';if(a)ctx.arch.add(S.arch[c]);
+   (row.f||[]).forEach(f=>{ctx.feature.add(f);info.features.push(f)});
+   (row.ft||[]).forEach(f=>{ctx.feat[f]=(ctx.feat[f]||0)+1;info.feats.push(f)});
+   if(row.sp){if(row.sa==='D')ctx.spD=Math.max(ctx.spD,row.sp);else ctx.spA=Math.max(ctx.spA,row.sp)}
+   (row.s||[]).forEach((s,k)=>{if(D.sel[s])info.slots.push(mkSlot('c'+k,s))});
+   const C=D.cls[c];const hd=C.hd;hp+=(i===0?hd:hd/2+1)+mod(st.con);
+  }
+  let bab=0,sv=[0,0,0];for(const k in ctx.cls){const C=D.cls[k],n=ctx.cls[k],A=S.arch[k]&&D.arch[S.arch[k]]&&D.arch[S.arch[k]].c===k?D.arch[S.arch[k]]:{};bab+=babOf(A.bab||C.bab,n);sv[0]+=svOf(A.fort||C.sv[0],n);sv[1]+=svOf(A.reflex||C.sv[1],n);sv[2]+=svOf(A.will||C.sv[2],n)}
+  ctx.bab=bab;info.bab=bab;info.sv=sv;
+  if(lvl%2)info.slots.unshift(mkSlot('g','feats','通用专长'));
+  if(lvl===1)(D.races[S.race].s||[]).forEach((s,k)=>{if(D.sel[s])info.slots.push(mkSlot('r'+k,s,(s==='feats'?'种族奖励专长':D.sel[s].z)))});
+  optGrants(info.slots);
+  runSlots(info.slots,S.lv[i].p,info,'lv'+i);
+  info.hp=hp;info.st=st;info.spA=ctx.spA;info.spD=ctx.spD;
+  L.push(info);
+  // mythic ranks reached at this level
+  for(const r of (mythAt[lvl]||[])){
+   const pk=pathFor(r),P=D.paths[pk];const mi={r,lvl,path:pk,slots:[],features:[]};curFeatures=mi.features;
+   const legend=false;
+   if(P&&!legend){const row=P.R.find(x=>x.l===r);if(row){row.f.forEach(f=>{ctx.feature.add(f);mi.features.push(f)});row.s.forEach((s,k)=>{if(D.sel[s])mi.slots.push(mkSlot('p'+k,s))})}}
+   if(!legend){if(r%2)mi.slots.unshift(mkSlot('g','mythic/extra-mythic-ability','神话能力'));else{mi.slots.unshift({id:'g',sel:'mf',label:'神话专长',kind:'mf',items:Object.keys(D.mf)})}}
+   runSlots(mi.slots,S.m[r-1].p,mi,'m'+(r-1));
+   M.push(mi);
+  }
+ }
+ // toughness
+ const last=L[19];let hpT=last.hp;const filled=L.filter(x=>x.c).length;if((ctx.feat.toughness||0)>0)hpT+=Math.max(3,filled);if((ctx.feat['toughness-mythic']||0)>0)hpT+=Math.max(3,filled);
+ return {L,M,ctx,hp:hpT,filled};
 }
-function renderSummary(D){
- D=D||compute();const R2=D.rows,last=R2[19],FS=finals(D);
- const filled=R2.filter(r=>r.c).length;
- // ribbon
- $('rib').innerHTML=R2.map(r=>r.c?`<button class="cell" data-go="${r.lvl}" style="background:${r.c.color}" title="${r.lvl} 级 ${r.c.zh} ${r.cl0}">${r.c.zh[0]}<small>${r.lvl}</small></button>`:`<button class="cell empty" data-go="${r.lvl}">·<small>${r.lvl}</small></button>`).join('');
- const p2at=+S.path2at||6;
- $('mrib').innerHTML=S.m.map((m,i)=>{const id=S.path2&&i+1>=p2at?S.path2:S.path;const p=PM[id];const done=m.ab||m.f||m.a;return p?`<div class="cell" style="background:${p.c};opacity:${done?1:.55}">${p.zh[0]}<small>${i+1}</small></div>`:`<div class="cell empty">·<small>${i+1}</small></div>`}).join('');
- const counts=Object.entries(last.snap);
- $('legend').innerHTML=counts.map(([k,n])=>`<span><i class="chip" style="background:${CM[k].color}"></i>${CM[k].zh} ${n}</span>`).join('');
- $('rsum').textContent=`已规划 ${filled}/20 级`;
- $('msum').textContent=S.path?PM[S.path].zh+(S.path2?' → '+PM[S.path2].zh:''):'未选道途';
- // derived
- let hp=0;R2.forEach((r,i)=>{if(!r.c)return;hp+=(i===0?r.c.hd:r.c.hd/2+1)+mod(r.st.con)});
- const hasT=D.taken.some(t=>t.id==='toughness')||S.m.some(m=>m.f==='toughness');
- if(hasT)hp+=Math.max(3,filled);
- hp+=filled*(mod(FS.con)-mod(last.st.con));
- const sk=R2.reduce((a,r)=>a+(r.c?Math.max(1,r.c.sk+mod(r.st.int))+(race().skill?1:0):0),0);
- const it=[];for(let b=last.bab;b>0&&it.length<4;b-=5)it.push(sg(b));
- const fo=last.fo+mod(FS.con)+(D.taken.some(t=>t.id==='great_fort')?2:0),re=last.re+mod(FS.dex)+(D.taken.some(t=>t.id==='light_ref')?2:0),wi=last.wi+mod(FS.wis)+(D.taken.some(t=>t.id==='iron_will')?2:0);
- const warnN=R2.reduce((a,r)=>a+Object.keys(r.warn).length,0);
- $('figs').innerHTML=[['BAB',it.join('/')||'+0'],['生命值（约）',hp],['强韧 / 反射 / 意志',`${sg(fo)} / ${sg(re)} / ${sg(wi)}`],['技能点合计',sk],['专长',D.taken.length+S.m.filter(m=>m.f).length],['规则提示',warnN?warnN+' 处':'无']].map(([a,b])=>`<div class="fig"><b>${b}</b><span>${a}</span></div>`).join('');
- $('bar').innerHTML=`<span>${filled}/20 级</span><span>BAB ${it[0]||'+0'}</span><span>HP≈${hp}</span><span>${sg(fo)}/${sg(re)}/${sg(wi)}</span>${warnN?`<span>⚠${warnN}</span>`:''}`;
- // sheet
- const cr=counts.map(([k,n])=>{const C=CM[k];return `<tr><td><i class="chip" style="background:${C.color}"></i>${C.zh}${S.arch[k]?'<br><span class="note">'+esc(S.arch[k].split(' ')[0])+'</span>':''}</td><td class="n">${n}</td><td class="n">${C.cast?clOf(C,n):'—'}</td><td class="n">${C.cast?(spellLv(C,n)||'—'):'—'}</td></tr>`}).join('');
- const featList=D.taken.map(t=>`<span>${FM[t.id].zh}</span>`).join('')+S.m.filter(m=>m.f).map(m=>`<span class="my">${(MFM[m.f]||FM[m.f]).zh}</span>`).join('');
- const talents=[];R2.forEach((r,i)=>r.slots.forEach(s=>{if(s.type==='text'&&S.lv[i].p[s.id])talents.push(S.lv[i].p[s.id])}));
- const wl=[];R2.forEach((r,i)=>Object.entries(r.warn).forEach(([sid,w])=>wl.push(`${r.lvl} 级「${FM[S.lv[i].p[sid]].zh}」：${w.join('；')}`)));
- R2.forEach(r=>{if(!r.c)wl.push(`${r.lvl} 级未选职业`)});
- $('sheet').innerHTML=`<h3>${esc(S.name||'未命名角色')} · ${race().zh}</h3>
- <div class="scroll"><table><thead><tr><th>属性</th><th class="n">最终</th><th class="n">调整</th></tr></thead><tbody>${AB.map(s=>`<tr><td>${ABZ[s]}</td><td class="n">${FS[s]}</td><td class="n">${sg(mod(FS[s]))}</td></tr>`).join('')}</tbody></table></div>
- <h3>职业</h3><div class="scroll"><table><thead><tr><th>职业</th><th class="n">等级</th><th class="n">施法者等级</th><th class="n">最高环</th></tr></thead><tbody>${cr||'<tr><td colspan="4" class="note">还没选职业</td></tr>'}</tbody></table></div>
- <h3>专长（蓝色为神话位）</h3><div class="fl">${featList||'<span>无</span>'}</div>
- ${talents.length?`<h3>天赋 / 职业选择</h3><div class="fl">${talents.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
- <h3>神话能力</h3><div class="fl">${S.m.filter(m=>m.ab).map(m=>`<span class="my">${esc(m.ab)}</span>`).join('')||'<span>未填写</span>'}</div>
- <h3>检查</h3>${wl.length?`<ul class="warnbox" style="padding-left:18px;margin:0">${wl.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}${wl.length>12?`<li>…另有 ${wl.length-12} 条</li>`:''}</ul>`:'<p class="okline">没有发现前置条件问题。</p>'}
- <p class="note">豁免已含属性调整和三个豁免专长；生命值为平均估算，不含神话生命值。</p>`;
+
+// ---------- presets ----------
+function applyPreset(spec){
+ S=blank();Object.assign(S,spec.base);
+ spec.lv.forEach((c,i)=>S.lv[i].c=c);
+ (spec.asi||[]).forEach((a,j)=>S.lv[(j+1)*4-1].a=a);
+ for(let pass=0;pass<3;pass++){const R=compute();
+  (spec.picks||[]).forEach(([lv,sel,v])=>{const info=R.L[lv-1];const s=info.slots.find(s=>s.sel===sel&&!S.lv[lv-1].p[s.id]&&s.v===undefined)||info.slots.find(s=>s.sel===sel&&!S.lv[lv-1].p[s.id]);if(s&&!Object.values(S.lv[lv-1].p).includes(v))S.lv[lv-1].p[s.id]=v});
+  (spec.mp||[]).forEach(([r,sel,v])=>{const mi=R.M.find(m=>m.r===r);if(!mi)return;const s=mi.slots.find(s=>s.sel===sel&&!S.m[r-1].p[s.id]);if(s&&!Object.values(S.m[r-1].p).includes(v))S.m[r-1].p[s.id]=v});
+ }
 }
-function commit(full){save();full?render():renderSummary()}
-document.addEventListener('change',e=>{
- const t=e.target,d=t.dataset;
- if(t.id==='race'){S.race=t.value}
- else if(t.id==='flex'){S.flex=t.value}
- else if(t.id==='path'){S.path=t.value}
- else if(t.id==='path2'){S.path2=t.value}
- else if(t.id==='path2at'){S.path2at=+t.value}
- else if(t.id==='preset'){if(t.value&&PRESETS[t.value]){S=PRESETS[t.value]()}t.value=''}
- else if(d.cls!==undefined){const L=S.lv[+d.cls];L.c=t.value;Object.keys(L.p).forEach(k=>{if(k[0]==='c')delete L.p[k]});const p=S.lv[+d.cls].p;}
- else if(d.slot!==undefined){S.lv[+d.lv].p[d.slot]=t.value}
- else if(d.asi!==undefined){S.lv[+d.asi].a=t.value}
- else if(d.arch!==undefined){S.arch[d.arch]=t.value}
- else if(d.mf!==undefined){S.m[+d.mf].f=t.value}
- else if(d.ma!==undefined){S.m[+d.ma].a=t.value}
- else return;
- commit(true);
-});
-document.addEventListener('input',e=>{
- const t=e.target,d=t.dataset;
- if(t.id==='cname'){S.name=t.value}
- else if(d.slot!==undefined&&t.tagName==='INPUT'){S.lv[+d.lv].p[d.slot]=t.value}
- else if(d.mab!==undefined){S.m[+d.mab].ab=t.value}
- else return;
- commit(false);
-});
+const PRE={
+ fighter:{base:{name:'双手武器战士',race:'human',flex:'str',base:{str:17,dex:14,con:14,int:10,wis:12,cha:10},arch:{fighter:'fighter/two-handed-fighter'},path:'angel'},lv:Array(20).fill('fighter'),asi:['str','str','str','str','str'],
+  picks:[[1,'feats','power-attack'],[1,'feats','improved-initiative'],[1,'combat-feats','weapon-focus'],[2,'combat-feats','blind-fight'],[3,'feats','cleave'],[4,'combat-feats','weapon-specialization'],[5,'feats','dazzling-display'],[6,'combat-feats','combat-reflexes'],[7,'feats','shatter-defenses'],[8,'combat-feats','improved-critical'],[9,'feats','critical-focus'],[10,'combat-feats','greater-weapon-focus'],[11,'feats','great-cleave'],[12,'combat-feats','greater-weapon-specialization'],[13,'feats','toughness'],[14,'combat-feats','lunge'],[15,'feats','bleeding-critical'],[16,'combat-feats','cleaving-finish'],[17,'feats','improved-cleaving-finish'],[18,'combat-feats','vital-strike'],[19,'feats','great-fortitude'],[20,'combat-feats','improved-vital-strike']],
+  mp:[[1,'mythic/extra-mythic-ability','ever-ready'],[2,'mf','power-attack-mythic'],[3,'mythic/extra-mythic-ability','unrelenting-assault'],[4,'mf','improved-critical-mythic'],[5,'mythic/extra-mythic-ability','always-a-chance'],[6,'mf','weapon-focus-mythic'],[7,'mythic/extra-mythic-ability','mythic-charge'],[8,'mf','improved-initiative-mythic'],[9,'mythic/extra-mythic-ability','last-stand'],[10,'mf','toughness-mythic']]},
+ wizard:{base:{name:'死灵法师',race:'human',flex:'int',base:{str:7,dex:14,con:14,int:18,wis:12,cha:10},arch:{},path:'lich'},lv:Array(20).fill('wizard'),asi:['int','int','int','int','int'],
+  picks:[[1,'wizard/school','wizard/school/necromancer'],[1,'feats','spell-focus'],[1,'feats','improved-initiative'],[1,'magic-feats','metamagic-extend-spell'],[3,'feats','greater-spell-focus'],[5,'feats','spell-penetration'],[5,'magic-feats','metamagic-persistent-spell'],[7,'feats','greater-spell-penetration'],[9,'feats','metamagic-quicken-spell'],[10,'magic-feats','metamagic-empower-spell'],[11,'feats','toughness'],[13,'feats','metamagic-maximise-spell'],[15,'feats','metamagic-reach-spell'],[15,'magic-feats','metamagic-selective-spell'],[17,'feats','metamagic-heighten-spell'],[19,'feats','metamagic-intensified-spell'],[20,'magic-feats','spell-specialization']],
+  mp:[[1,'mythic/extra-mythic-ability','abundant-casting'],[2,'mf','spell-focus-mythic'],[3,'mythic/extra-mythic-ability','enduring-spells'],[4,'mf','spell-penetration-mythic'],[5,'mythic/extra-mythic-ability','improved-abundant-casting'],[6,'mf','improved-initiative-mythic'],[7,'mythic/extra-mythic-ability','greater-enduring-spells'],[8,'mf','school-mastery'],[9,'mythic/extra-mythic-ability','greater-abundant-casting'],[10,'mf','mythic-resolve']]},
+ slayer:{base:{name:'圣职杀手',race:'human',flex:'str',base:{str:17,dex:12,con:14,int:10,wis:14,cha:10},arch:{inquisitor:'inquisitor/sanctified-slayer'},path:'aeon'},lv:Array(20).fill('inquisitor'),asi:['str','str','str','str','str'],
+  picks:[[1,'feats','power-attack'],[1,'feats','lightning-reflexes'],[3,'feats','weapon-focus'],[5,'feats','dazzling-display'],[7,'feats','combat-reflexes'],[9,'feats','shatter-defenses'],[11,'feats','improved-critical'],[13,'feats','cornugon-smash'],[15,'feats','improved-initiative'],[17,'feats','iron-will'],[19,'feats','toughness']],
+  mp:[[1,'mythic/extra-mythic-ability','ever-ready'],[2,'mf','power-attack-mythic'],[3,'mythic/extra-mythic-ability','unrelenting-assault'],[4,'mf','improved-critical-mythic']]}
+};
+
+// ---------- render ----------
+let R;
+function render(){R=compute();renderRibbon();renderChar();renderList();renderEditor();renderSheet();save()}
+const colorOf=c=>D.cls[c]?.col||'#555';
+function renderRibbon(){
+ $('rib').innerHTML=R.L.map((x,i)=>{const bad=x.slots.some(s=>s.w.length)?' bad':'';const todo=x.slots.some(s=>!s.v)||(x.asi&&!S.lv[i].a)?' todo':'';const on=cur.t==='lv'&&cur.i===i?' cur':'';
+  return `<button class="cell${on}${bad}${todo}" data-go="lv:${i}" style="background:${x.c?colorOf(x.c):'#3a2e22'}" title="${x.lvl} 级 ${x.c?esc(nm.cls(x.c)+' '+x.n):'未选职业'}">${x.c?esc(nm.cls(x.c)[0]):'·'}<small>${x.lvl}</small></button>`}).join('');
+ $('mrib').innerHTML=Array.from({length:10},(_,r)=>{const mi=R.M.find(m=>m.r===r+1);const P=mi&&D.paths[mi.path];const on=cur.t==='m'&&cur.i===r?' cur':'';const bad=mi&&mi.slots.some(s=>s.w.length)?' bad':'';const todo=mi&&mi.slots.some(s=>!s.v)?' todo':'';
+  return `<button class="cell${on}${bad}${todo}" data-go="m:${r}" style="background:${P?P.col:'#2a2f38'}" title="神话 ${r+1} 阶（角色 ${D.prog[r]} 级）">${P?esc(P.z[0]):'·'}<small>${r+1}</small></button>`}).join('');
+ const counts={};R.L.forEach(x=>{if(x.c)counts[x.c]=(counts[x.c]||0)+1});
+ $('legend').innerHTML=Object.entries(counts).map(([k,n])=>`<span><i style="background:${colorOf(k)}"></i>${esc(nm.cls(k))}${S.arch[k]&&D.arch[S.arch[k]]?'（'+esc(nm.archetype(S.arch[k]))+'）':''} ${n}</span>`).join('');
+ $('rsum').textContent=`已规划 ${R.filled}/20 级`;
+ const pz=k=>D.paths[k]?.z||k;$('msum').textContent=S.path?pz(S.path)+(S.path2?' → '+pz(S.path2):''):'未选道途';
+ const last=R.L[19],it=[];for(let b=last.bab;b>0&&it.length<4;b-=5)it.push(sg(b));
+ const s=last.st,fs=[last.sv[0]+mod(s.con)+(R.ctx.feat['great-fortitude']?2:0),last.sv[1]+mod(s.dex)+(R.ctx.feat['lightning-reflexes']?2:0),last.sv[2]+mod(s.wis)+(R.ctx.feat['iron-will']?2:0)];
+ const warns=R.L.reduce((a,x)=>a+x.slots.filter(s=>s.w.length).length,0)+R.M.reduce((a,x)=>a+x.slots.filter(s=>s.w.length).length,0);
+ $('figs').innerHTML=[['BAB',it.join('/')||'+0'],['生命值（约）',R.hp],['强韧 / 反射 / 意志',fs.map(sg).join(' / ')],['专长数',Object.values(R.ctx.feat).reduce((a,b)=>a+b,0)],['规则问题',warns?warns+' 处':'无']].map(([a,b])=>`<div class="fig"><b>${esc(b)}</b><span>${a}</span></div>`).join('');
+}
+function renderChar(){
+ const race=D.races[S.race];const left=25-AB.reduce((a,k)=>a+COST[S.base[k]],0);const st=R.L[19].st;
+ $('char').innerHTML=`<label class="note">角色名<input type="text" id="cname" value="${esc(S.name)}" placeholder="指挥官"></label>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><label class="note">种族<select id="race">${Object.entries(D.races).map(([k,r])=>`<option value="${k}"${k===S.race?' selected':''}>${esc(r.z)}</option>`).join('')}</select></label>
+ ${race.m.any?`<label class="note">+2 加在<select id="flex">${AB.map(a=>`<option value="${a}"${a===S.flex?' selected':''}>${ABZ[a]}</option>`).join('')}</select></label>`:'<span></span>'}</div>
+ <p class="note" style="margin:6px 0">${esc(race.d)}</p>
+ <div class="note" style="display:flex;justify-content:space-between;margin:8px 0 4px"><span>点数购买（25 点）</span><span style="color:${left<0?'var(--warn)':'var(--gold2)'}">剩余 ${left}</span></div>
+ <div class="stats">${AB.map(a=>`<div class="sb"><div class="k">${ABZ[a]}</div><div class="v">${st[a]}</div><div class="base">基础 ${S.base[a]} · ${sg(mod(st[a]))}</div><div class="pm"><button data-ab="${a}" data-d="-1" aria-label="${ABZ[a]}减">−</button><button data-ab="${a}" data-d="1" aria-label="${ABZ[a]}加">+</button></div></div>`).join('')}</div>
+ <p class="note" style="margin:6px 0 0">大字为 20 级时的属性（含种族和升级加值）。</p>`;
+}
+function slotSummary(s){return s.v?itemName(s.kind,s.v):''}
+function renderList(){
+ const rows=[];let todo=0;
+ R.L.forEach((x,i)=>{const picks=x.slots.map(slotSummary).filter(Boolean);if(x.asi&&S.lv[i].a)picks.push(ABZ[S.lv[i].a]+'+1');todo+=x.slots.filter(s=>!s.v).length+(x.asi&&!S.lv[i].a?1:0)+(x.c?0:1);
+  rows.push(`<div class="lr${cur.t==='lv'&&cur.i===i?' cur':''}" data-go="lv:${i}"><b>${x.lvl}</b><div><div class="cn">${x.c?`<span style="color:${colorOf(x.c)}">■</span> ${esc(nm.cls(x.c))} ${x.n}${x.a?' · '+esc(nm.archetype(x.a)):''}`:'<span class="w">未选职业</span>'}${x.slots.some(s=>s.w.length)?' <span class="w">⚠</span>':''}</div><div class="pk">${esc(picks.join('、'))||'—'}</div></div></div>`);
+  R.M.filter(m=>m.lvl===x.lvl).forEach(m=>{todo+=m.slots.filter(s=>!s.v).length;rows.push(`<div class="lr m${cur.t==='m'&&cur.i===m.r-1?' cur':''}" data-go="m:${m.r-1}"><b>神${m.r}</b><div><div class="cn" style="color:var(--ward)">神话 ${m.r} 阶 · ${esc(m.path?(D.paths[m.path]?.z||m.path):'未选道途')}${m.slots.some(s=>s.w.length)?' <span class="w">⚠</span>':''}</div><div class="pk">${esc(m.slots.map(slotSummary).filter(Boolean).join('、'))||'—'}</div></div></div>`)});
+ });
+ $('lvlist').innerHTML=rows.join('');$('todo').textContent=todo?`待选 ${todo} 项`:'全部选完';
+}
+// editor
+function stepsFor(){
+ if(cur.t==='lv'){const x=R.L[cur.i];const st=[{k:'cls',label:'职业',empty:!x.c}];x.slots.forEach(s=>st.push({k:'slot',s,label:s.label,empty:!s.v,bad:s.w.length}));if(x.asi)st.push({k:'asi',label:'属性 +1',empty:!S.lv[cur.i].a});st.push({k:'sum',label:'本级获得'});return st}
+ const mi=R.M.find(m=>m.r===cur.i+1);const st=[{k:'path',label:'道途',empty:!S.path}];if(mi)mi.slots.forEach(s=>st.push({k:'slot',s,label:s.label,empty:!s.v,bad:s.w.length}));st.push({k:'sum',label:'本阶获得'});return st;
+}
+function renderEditor(){
+ const st=stepsFor();if(cur.step>=st.length)cur.step=0;const step=st[cur.step];
+ let head='';
+ if(cur.t==='lv'){const x=R.L[cur.i];head=`<h2>第 ${x.lvl} 级${x.c?' · '+esc(nm.cls(x.c))+' '+x.n+' 级':''}</h2><div style="display:flex;gap:6px"><button class="btn" data-nav="-1">← 上一级</button><button class="btn" data-nav="1">下一级 →</button></div>`}
+ else{const r=cur.i+1;head=`<h2 style="color:var(--ward)">神话 ${r} 阶 · 角色约 ${D.prog[r-1]} 级</h2><div style="display:flex;gap:6px"><button class="btn" data-nav="-1">← 上一阶</button><button class="btn" data-nav="1">下一阶 →</button></div>`}
+ const tabs=st.map((t,j)=>`<button class="st${j===cur.step?' on':''}${t.bad?' bad':''}${t.empty?' empty':''}" data-step="${j}">${esc(t.label)}</button>`).join('');
+ let body='';
+ if(step.k==='cls')body=classStage();
+ else if(step.k==='slot')body=slotStage(step.s);
+ else if(step.k==='asi')body=asiStage();
+ else if(step.k==='path')body=pathStage();
+ else body=sumStage();
+ $('editor').innerHTML=`<div class="ph">${head}</div><div class="steps">${tabs}</div><div class="stage">${body}</div>`;
+}
+function detailHTML(kind,k,slot){
+ if(!k)return `<div class="empty-st">从左侧列表选择一项查看说明。</div>`;
+ const req=itemReq(kind,k)||[];const ctx=slot&&slot._ctx;
+ const d=itemDesc(kind,k);const en=itemEn(kind,k);
+ let extra='';
+ if(kind==='o'&&D.opt[k]&&D.opt[k].L){extra='<h3 style="font-size:15px;margin-top:14px">随等级获得</h3><ul class="req">'+D.opt[k].L.map(r=>`<li>${r.l} 级：${esc([...(r.f||[]).map(nm.feature),...(r.ft||[]).map(nm.feat),...(r.s||[]).map(s=>'选择「'+nm.selection(s)+'」')].join('、')||'—')}</li>`).join('')+'</ul>'}
+ if(kind==='f'&&D.feats[k])extra+=`<p class="note">类别：${CATZ[D.feats[k].c]||'—'}${D.feats[k].rep?' · 可多次选择':''}</p>`;
+ if(kind==='mf'&&D.mf[k]&&D.mf[k].sel)extra+=`<p class="note">选择后额外获得：${esc(nm.selection(D.mf[k].sel))}</p>`;
+ return `<h3>${esc(itemName(kind,k))}</h3><div class="en">${esc(en)}</div>${d?`<p>${esc(d)}</p>`:`<p class="note">暂无中文说明。可按英文名在游戏或维基中查找。</p>`}
+ <h3 style="font-size:15px;margin-top:14px">前置条件</h3>${req.length?`<ul class="req">${req.map(c=>`<li class="${unk(c)?'u':(slot&&slot.chk?(slot.chk(c)?'y':'x'):'u')}">${unk(c)?'○':(slot&&slot.chk?(slot.chk(c)?'✓':'✗'):'·')} ${esc(txt(c))}</li>`).join('')}</ul>`:'<p class="note">无</p>'}${extra}`;
+}
+// prerequisite context just before a slot's own pick
+function evalCtxAt(slotId){
+ const store=cur.t==='lv'?S.lv[cur.i].p:S.m[cur.i].p;const prev=store[slotId];delete store[slotId];
+ const stop={tag:cur.t+cur.i,id:slotId,ctx:null};
+ try{compute(stop)}catch(e){if(e!==stop)throw e}finally{if(prev!==undefined)store[slotId]=prev}
+ return stop.ctx||R.ctx;
+}
+function slotStage(slot){
+ const ctx=evalCtxAt(slot.id);
+ const chk=c=>ev(c,ctx);slot.chk=chk;
+ const items=slot.items.map(k=>{const r=itemReq(slot.kind,k)||[];let bad=slot.ig?[]:r.filter(c=>!ev(c,ctx));let own=false;
+  if(slot.kind==='f'||slot.kind==='mf'){const F=slot.kind==='f'?D.feats[k]:D.mf[k];if((ctx.feat[k]||0)>0&&!(F&&F.rep))own=true}
+  else if(slot.kind==='o')own=ctx.option.has(k);else if(slot.kind==='ma')own=ctx.ma.has(k);
+  return {k,z:itemName(slot.kind,k),e:itemEn(slot.kind,k)||'',ok:!bad.length&&!own,own,bad,c:slot.kind==='f'?D.feats[k]?.c:''}});
+ const ql=q.trim().toLowerCase();
+ let vis=items.filter(x=>(!ql||x.z.toLowerCase().includes(ql)||x.e.toLowerCase().includes(ql))&&(!onlyOk||x.ok||x.k===slot.v)&&(!cat||x.c===cat));
+ vis.sort((a,b)=>(b.ok-a.ok)||a.z.localeCompare(b.z,'zh'));
+ const cats=slot.kind==='f'?[...new Set(items.map(x=>x.c))].filter(Boolean):[];
+ const f=foc&&slot.items.includes(foc)?foc:slot.v||'';
+ const groups=slot.kind==='f'&&!cat?cats.sort().map(c=>({c,xs:vis.filter(x=>x.c===c)})).filter(g=>g.xs.length):[{c:'',xs:vis}];
+ const okN=items.filter(x=>x.ok).length;
+ const list=groups.map(g=>(g.c?`<div class="grp">${CATZ[g.c]||g.c}</div>`:'')+g.xs.map(x=>`<button class="it${x.ok?'':' no'}${x.k===slot.v?' pick':''}${x.k===f?' foc':''}" data-pick="${esc(x.k)}"><span class="n">${esc(x.z)}<small>${esc(x.e)}</small></span><span class="tag">${x.k===slot.v?'已选':x.own?'已拥有':x.bad.length?'条件不足':''}</span></button>`).join('')).join('')||'<div class="empty-st">没有符合的选项</div>';
+ return `<div class="lst"><div class="flt"><input type="search" id="q" placeholder="搜索中文或英文名" value="${esc(q)}">${cats.length?`<select id="cat"><option value="">全部类别</option>${cats.map(c=>`<option value="${c}"${c===cat?' selected':''}>${CATZ[c]||c}</option>`).join('')}</select>`:''}<label><input type="checkbox" id="ok"${onlyOk?' checked':''}>只看可选（${okN}/${items.length}）</label>${slot.v?'<button class="btn" data-clear="1">清除</button>':''}</div>
+ ${slot.w&&slot.w.length?`<div class="w" style="padding:8px 12px;border-bottom:1px solid var(--line)">当前选择有问题：${esc(slot.w.join('；'))}</div>`:''}
+ <div class="items">${list}</div></div><div class="det">${detailHTML(slot.kind,f,slot)}${f&&f!==slot.v?`<p><button class="btn pri" data-pick="${esc(f)}" data-confirm="1">选择「${esc(itemName(slot.kind,f))}」</button></p>`:''}</div>`;
+}
+function classStage(){
+ const x=R.L[cur.i];const c=S.lv[cur.i].c;const f=foc&&D.cls[foc]?foc:c;
+ const base=Object.entries(D.cls).filter(([k,v])=>!v.p),pre=Object.entries(D.cls).filter(([k,v])=>v.p);
+ const card=([k,v])=>`<button class="card${k===c?' pick':''}" data-cls="${k}"><b><i style="background:${v.col}"></i>${esc(v.z)}</b><small>${esc(v.e)} · BAB ${({Full:'高',ThreeQuarters:'中',Half:'低'})[v.bab]} · d${v.hd}</small></button>`;
+ let det='<div class="empty-st">选择一个职业查看说明。</div>';
+ if(f){const C=D.cls[f];const arch=Object.entries(D.arch).filter(([k,a])=>a.c===f);const cn=(R.L.slice(0,cur.i).filter(y=>y.c===f).length)+1;const reqs=C.r||[];
+  det=`<h3>${esc(C.z)}</h3><div class="en">${esc(C.e)}${C.p?' · 进阶职业':''}</div><p>${esc(C.d)}</p>
+  <p class="note">BAB ${({Full:'高（等于等级）',ThreeQuarters:'中（3/4）',Half:'低（1/2）'})[C.bab]} · 生命骰 d${C.hd} · 每级技能点 ${C.sk}+智力 · 强韧/反射/意志：${C.sv.map(s=>s==='Good'?'好':'差').join('/')}</p>
+  ${reqs.length?`<h3 style="font-size:15px">进阶条件</h3><ul class="req">${reqs.map(r=>`<li class="u">· ${esc(txt(r))}</li>`).join('')}</ul>`:''}
+  ${f!==c?`<p><button class="btn pri" data-cls="${f}" data-confirm="1">第 ${x.lvl} 级选择「${esc(C.z)}」</button></p>`:''}
+  ${arch.length?`<h3 style="font-size:15px;margin-top:14px">子职（${esc(C.z)}的所有等级共用）</h3><div class="items" style="max-height:none;border:1px solid var(--line);border-radius:6px"><button class="it${!S.arch[f]?' pick':''}" data-arch="${f}|"><span class="n">无子职（原版${esc(C.z)}）</span></button>${arch.map(([k,a])=>`<button class="it${S.arch[f]===k?' pick':''}" data-arch="${f}|${k}"><span class="n">${esc(a.z)}<small>${esc(a.e)} — ${esc(a.d)}</small></span><span class="tag">${S.arch[f]===k?'已选':''}</span></button>`).join('')}</div>`:''}
+  <h3 style="font-size:15px;margin-top:14px">${esc(C.z)}${S.arch[f]&&D.arch[S.arch[f]]?'（'+esc(nm.archetype(S.arch[f]))+'）':''}成长表</h3><div style="overflow-x:auto"><table style="width:100%;font-size:13px;border-collapse:collapse">${Array.from({length:C.L.length},(_,j)=>{const {row}=clsRow(f,j+1);const t=[...(row.f||[]).map(nm.feature),...(row.s||[]).map(s=>'['+nm.selection(s)+']')];return `<tr style="${j+1===cn?'background:var(--sel)':''}"><td style="padding:3px 6px;color:var(--gold);white-space:nowrap">${j+1}</td><td style="padding:3px 6px">${esc(t.join('、')||'—')}</td></tr>`}).join('')}</table></div>`}
+ return `<div class="lst"><div class="flt"><span class="note">第 ${x.lvl} 级要提升的职业。兼职时每个职业的等级分开计算。</span>${c?'<button class="btn" data-clrcls="1">清除</button>':''}</div><div class="cards">${base.map(card).join('')}<div style="grid-column:1/-1" class="grp">进阶职业（条件仅显示，不检查）</div>${pre.map(card).join('')}</div></div><div class="det">${det}</div>`;
+}
+function asiStage(){
+ const a=S.lv[cur.i].a;const st=R.L[cur.i].st;
+ return `<div class="lst"><div class="items">${AB.map(k=>`<button class="it${k===a?' pick':''}" data-asi="${k}"><span class="n">${ABZ[k]}<small>当前 ${st[k]}（${sg(mod(st[k]))}）</small></span><span class="tag">${k===a?'已选':''}</span></button>`).join('')}</div></div><div class="det"><h3>属性提升</h3><p>每 4 级（4、8、12、16、20）可以让一项属性 +1。</p></div>`;
+}
+function pathStage(){
+ const main=Object.entries(D.paths).filter(([k,p])=>p.sw==null);const sw=Object.entries(D.paths).filter(([k,p])=>p.sw!=null);
+ const f=foc&&D.paths[foc]?foc:S.path;
+ const P=f&&D.paths[f];
+ return `<div class="lst"><div class="grp">主道途（游戏中第 3 阶前后确定）</div><div class="items" style="max-height:none">${main.map(([k,p])=>`<button class="it${S.path===k?' pick':''}" data-path="${k}"><span class="n"><span><i style="display:inline-block;width:10px;height:10px;background:${p.col};margin-right:6px"></i>${esc(p.z)}</span><small>${esc(p.e)}</small></span><span class="tag">${S.path===k?'已选':''}</span></button>`).join('')}</div>
+ <div class="grp">后期转入（可选）</div><div class="items" style="max-height:none"><button class="it${!S.path2?' pick':''}" data-path2=""><span class="n">不转入</span></button>${sw.map(([k,p])=>`<button class="it${S.path2===k?' pick':''}" data-path2="${k}"><span class="n">${esc(p.z)}<small>${esc(p.e)} · 从第 ${p.sw+1} 阶起</small></span><span class="tag">${S.path2===k?'已选':''}</span></button>`).join('')}</div></div>
+ <div class="det">${P?`<h3>${esc(P.z)}</h3><div class="en">${esc(P.e)}</div><p>${esc(P.d)}</p><h3 style="font-size:15px">各阶获得</h3><ul class="req">${P.R.map(r=>`<li>${r.l} 阶：${esc([...r.f.map(nm.feature),...r.s.map(s=>'['+nm.selection(s)+']')].join('、'))}</li>`).join('')||'<li class="note">没有额外阶位能力</li>'}</ul>`:'<div class="empty-st">选择一条神话道途。</div>'}
+ <p class="note">每阶通用选择：奇数阶一个神话能力，偶数阶一个神话专长（数据来源的规则）。游戏中道途转入还需满足剧情条件，这里不检查。</p></div>`;
+}
+function sumStage(){
+ const x=cur.t==='lv'?R.L[cur.i]:R.M.find(m=>m.r===cur.i+1);
+ if(!x)return `<div class="lst"><div class="empty-st">先选择神话道途。</div></div><div class="det"></div>`;
+ const feats=(x.feats||[]).map(nm.feat);
+ return `<div class="lst"><div class="pb"><h3 style="font:600 15px 'Noto Serif SC';color:var(--gold)">自动获得的特性</h3><div class="chips">${x.features.map(f=>`<span class="chip">${esc(nm.feature(f))}</span>`).join('')||'<span class="note">无</span>'}</div>
+ ${feats.length?`<h3 style="font:600 15px 'Noto Serif SC';color:var(--gold)">自动获得的专长/擅长</h3><div class="chips">${feats.map(f=>`<span class="chip">${esc(f)}</span>`).join('')}</div>`:''}
+ <h3 style="font:600 15px 'Noto Serif SC';color:var(--gold)">本${cur.t==='lv'?'级':'阶'}的选择</h3><div class="chips">${x.slots.map(s=>`<span class="chip${s.w.length?' bad':''}">${esc(s.label)}：${esc(s.v?itemName(s.kind,s.v):'未选')}</span>`).join('')||'<span class="note">无</span>'}</div></div></div>
+ <div class="det">${cur.t==='lv'?`<p class="note">BAB +${x.bab} · 基础豁免 ${x.sv.map(sg).join('/')} · 累计生命值约 ${x.hp}</p>`:''}</div>`;
+}
+function renderSheet(){
+ const last=R.L[19],st=last.st,ctx=R.ctx;$('shName').textContent=(S.name||'未命名角色')+' · '+nm.race(S.race);
+ const counts={};R.L.forEach(x=>{if(x.c)counts[x.c]=(counts[x.c]||0)+1});
+ const feats=[];R.L.forEach(x=>x.slots.forEach(s=>{if(s.v&&s.kind==='f')feats.push([s.v,s.w.length])}));
+ const mfs=[];R.M.forEach(m=>m.slots.forEach(s=>{if(s.v)mfs.push([s.kind,s.v,s.w.length])}));
+ const opts=[];R.L.forEach(x=>x.slots.forEach(s=>{if(s.v&&s.kind==='o')opts.push([s.v,s.w.length])}));
+ const warns=[];R.L.forEach(x=>{if(!x.c)warns.push(`${x.lvl} 级未选职业`);x.slots.forEach(s=>{if(s.w.length)warns.push(`${x.lvl} 级「${itemName(s.kind,s.v)}」：${s.w.join('；')}`)})});R.M.forEach(m=>m.slots.forEach(s=>{if(s.w.length)warns.push(`神话 ${m.r} 阶「${itemName(s.kind,s.v)}」：${s.w.join('；')}`)}));
+ const sk=R.L.reduce((a,x,i)=>{if(!x.c)return a;const A=S.arch[x.c]&&D.arch[S.arch[x.c]];const base=(A&&A.skill_points)||D.cls[x.c].sk;return a+Math.max(1,base+mod(x.st.int))+(D.races[S.race].sk||0)},0);
+ $('sheet').innerHTML=`<table><tr><th>属性</th><th class="n">值</th><th class="n">调整</th></tr>${AB.map(a=>`<tr><td>${ABZ[a]}</td><td class="n">${st[a]}</td><td class="n">${sg(mod(st[a]))}</td></tr>`).join('')}</table>
+ <h3>职业</h3><table><tr><th>职业</th><th class="n">等级</th></tr>${Object.entries(counts).map(([k,n])=>`<tr><td><span style="color:${colorOf(k)}">■</span> ${esc(nm.cls(k))}${S.arch[k]&&D.arch[S.arch[k]]?`<br><span class="note">${esc(nm.archetype(S.arch[k]))}</span>`:''}</td><td class="n">${n}</td></tr>`).join('')||'<tr><td colspan="2" class="note">未选</td></tr>'}</table>
+ <p class="note">最高法术环：奥术 ${R.L[19].spA||'—'} · 神术 ${R.L[19].spD||'—'} · 技能点合计 ${sk}</p>
+ <h3>专长</h3><div class="chips">${feats.map(([k,b])=>`<span class="chip${b?' bad':''}">${esc(nm.feat(k))}</span>`).join('')||'<span class="note">无</span>'}</div>
+ ${opts.length?`<h3>天赋与职业选择</h3><div class="chips">${opts.map(([k,b])=>`<span class="chip${b?' bad':''}">${esc(nm.option(k))}</span>`).join('')}</div>`:''}
+ <h3>神话</h3><div class="chips">${mfs.map(([kd,k,b])=>`<span class="chip my${b?' bad':''}">${esc(itemName(kd,k))}</span>`).join('')||'<span class="note">无</span>'}</div>
+ <h3>检查</h3>${warns.length?`<ul style="padding-left:18px;margin:0">${warns.slice(0,14).map(w=>`<li class="w">${esc(w)}</li>`).join('')}${warns.length>14?`<li class="note">…另有 ${warns.length-14} 条</li>`:''}</ul>`:'<p style="color:var(--ok);margin:0">没有发现前置条件问题。</p>'}
+ <p class="note">生命值按 1 级满骰、之后每级平均估算，不含神话生命值和装备。技能等级要求不检查。</p>`;
+}
+// ---------- events ----------
 document.addEventListener('click',e=>{
- const t=e.target.closest('button');if(!t)return;
- if(t.dataset.ab){const s=t.dataset.ab,v=S.base[s]+ +t.dataset.d;if(v>=7&&v<=18){S.base[s]=v;commit(true)}}
- else if(t.dataset.go){const el=$('lv'+t.dataset.go);el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}
- else if(t.id==='bReset'){if(t.dataset.arm){S=blank();delete t.dataset.arm;t.textContent='清空';commit(true)}else{t.dataset.arm=1;t.textContent='再点一次确认清空';setTimeout(()=>{delete t.dataset.arm;t.textContent='清空'},3000)}}
- else if(t.id==='bExport'){$('iotext').value=JSON.stringify(S);$('iomsg').textContent='';$('io').hidden=false}
- else if(t.id==='bClose'){$('io').hidden=true}
- else if(t.id==='bCopy'){navigator.clipboard?.writeText($('iotext').value).then(()=>$('iomsg').textContent='已复制',()=>$('iomsg').textContent='复制失败，请手动全选复制')}
- else if(t.id==='bImport'){try{const x=JSON.parse($('iotext').value);if(!x.lv||x.lv.length!==20)throw 0;S=Object.assign(blank(),x);commit(true);$('io').hidden=true}catch(err){$('iomsg').textContent='文本格式不对，导入失败'}}
+ const b=e.target.closest('button,[data-go]');if(!b)return;const d=b.dataset;
+ if(d.go){const [t,i]=d.go.split(':');cur={t,i:+i,step:t==='lv'&&!S.lv[+i].c?0:firstOpen(t,+i)};foc=null;q='';cat='';render();if(innerWidth<1180)document.getElementById('editor').scrollIntoView({behavior:'smooth'});return}
+ if(d.step!==undefined){cur.step=+d.step;foc=null;q='';cat='';renderEditor();return}
+ if(d.nav){const n=cur.i+ +d.nav,max=cur.t==='lv'?19:9;if(n>=0&&n<=max){cur={t:cur.t,i:n,step:firstOpen(cur.t,n)};foc=null;render()}return}
+ if(d.cls){if(d.confirm||S.lv[cur.i].c===d.cls||!foc||foc===d.cls){if(d.confirm||foc===d.cls){setCls(d.cls)}else{foc=d.cls;renderEditor()}}else{foc=d.cls;renderEditor()}return}
+ if(d.clrcls){S.lv[cur.i].c='';S.lv[cur.i].p={};render();return}
+ if(d.arch!==undefined){const [c,a]=d.arch.split('|');if(a)S.arch[c]=a;else delete S.arch[c];render();return}
+ if(d.pick!==undefined){const st=stepsFor()[cur.step];if(st.k!=='slot')return;const store=cur.t==='lv'?S.lv[cur.i].p:S.m[cur.i].p;
+  if(d.confirm||foc===d.pick){store[st.s.id]=d.pick;foc=null;render();return}
+  foc=d.pick;renderEditor();return}
+ if(d.clear){const st=stepsFor()[cur.step];const store=cur.t==='lv'?S.lv[cur.i].p:S.m[cur.i].p;delete store[st.s.id];render();return}
+ if(d.asi){S.lv[cur.i].a=d.asi;render();return}
+ if(d.path!==undefined){if(foc===d.path||S.path===d.path){S.path=d.path;foc=null;render()}else{foc=d.path;renderEditor()}return}
+ if(d.path2!==undefined){S.path2=d.path2;foc=d.path2||null;render();return}
+ if(d.ab){const a=d.ab,v=S.base[a]+ +d.d;if(v>=7&&v<=18){S.base[a]=v;render()}return}
+ if(b.id==='bReset'){if(b.dataset.arm){S=blank();cur={t:'lv',i:0,step:0};delete b.dataset.arm;render()}else{b.dataset.arm=1;b.textContent='再点一次确认';setTimeout(()=>{delete b.dataset.arm;b.textContent='清空'},3000)}return}
+ if(b.id==='bIO'){$('iot').value=JSON.stringify(S);$('iom').textContent='';$('io').hidden=false;return}
+ if(b.id==='bClose'){$('io').hidden=true;return}
+ if(b.id==='bCopy'){navigator.clipboard?.writeText($('iot').value).then(()=>$('iom').textContent='已复制',()=>$('iom').textContent='复制失败，请手动全选复制');return}
+ if(b.id==='bImp'){try{const x=JSON.parse($('iot').value);if(!x.lv||x.lv.length!==20||x.v!==2)throw 0;S=Object.assign(blank(),x);$('io').hidden=true;render()}catch(err){$('iom').textContent='文本格式不对（只支持本版导出的文本）'}return}
 });
-render();
+function setCls(c){const L=S.lv[cur.i];if(L.c!==c){L.c=c;Object.keys(L.p).forEach(k=>{if(k!=='g'&&!k.startsWith('r'))delete L.p[k]})}foc=null;R=compute();const st=stepsFor();cur.step=Math.min(1,st.length-1);render()}
+function firstOpen(t,i){const save=cur;cur={t,i,step:0};const st=stepsFor();cur=save;const j=st.findIndex(s=>s.empty);return j<0?0:j}
+document.addEventListener('dblclick',e=>{const b=e.target.closest('[data-pick]');if(b){const st=stepsFor()[cur.step];if(st.k!=='slot')return;const store=cur.t==='lv'?S.lv[cur.i].p:S.m[cur.i].p;store[st.s.id]=b.dataset.pick;foc=null;render()}
+ const c=e.target.closest('[data-cls]');if(c)setCls(c.dataset.cls)});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='q'){q=t.value;const pos=t.selectionStart;renderEditor();const n=$('q');if(n){n.focus();n.setSelectionRange(pos,pos)}}
+ else if(t.id==='cname'){S.name=t.value;$('shName').textContent=(S.name||'未命名角色')+' · '+nm.race(S.race);save()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='ok'){onlyOk=t.checked;renderEditor()}
+ else if(t.id==='cat'){cat=t.value;renderEditor()}
+ else if(t.id==='race'){S.race=t.value;render()}
+ else if(t.id==='flex'){S.flex=t.value;render()}
+ else if(t.id==='preset'&&t.value){applyPreset(PRE[t.value]);t.value='';cur={t:'lv',i:0,step:0};render()}});
+
+fetch('data.json').then(r=>r.json()).then(d=>{
+ D=d;const n=Object.keys(D.cls).length;Object.keys(D.cls).forEach((k,i)=>D.cls[k].col=`hsl(${Math.round(i*137.5)%360} 48% ${D.cls[k].p?36:42}%)`);
+ const PC={angel:'#b8902a',demon:'#a3271f',lich:'#55663a',aeon:'#3d67a8',azata:'#b04f8e',trickster:'#7150b0',legend:'#7c6d5c','gold-dragon':'#d1a93c','swarm-that-walks':'#6b4a2a',devil:'#7d1d2a'};Object.keys(D.paths).forEach(k=>D.paths[k].col=PC[k]||'#555');
+ const SZ={'mythic/extra-mythic-ability':'神话能力','mythic/extra-feat':'专长','feats':'专长','sorcerer/bloodline/arcane/school-power':'学派能力','arcanist/magic-deceiver/revelation':'启示（活神）','arcanist/magic-deceiver/domain':'领域（活神）','arcanist/magic-deceiver/ways-of-the-deceiver/living-deity/curse':'诅咒（活神）','arcanist/magic-deceiver/mystery':'秘视（活神）'};for(const k in SZ)if(D.sel[k])D.sel[k].z=SZ[k];
+ let s=null;try{s=JSON.parse(localStorage.getItem('wotr-planner-v2')||'null')}catch(e){}
+ if(s&&s.v===2&&s.lv)S=Object.assign(blank(),s);else applyPreset(PRE.fighter);
+ cur={t:'lv',i:0,step:0};render();
+}).catch(err=>{document.querySelector('main').innerHTML='<p class="w">数据加载失败：'+esc(err.message)+'</p>'});
 }
 </script>
 </body>
