@@ -166,7 +166,7 @@ const ALS=['LawfulGood','NeutralGood','ChaoticGood','LawfulNeutral','TrueNeutral
 const ALZ={LawfulGood:'守序善良',NeutralGood:'中立善良',ChaoticGood:'混乱善良',LawfulNeutral:'守序中立',TrueNeutral:'绝对中立',ChaoticNeutral:'混乱中立',LawfulEvil:'守序邪恶',NeutralEvil:'中立邪恶',ChaoticEvil:'混乱邪恶'};
 const mod=v=>Math.floor((v-10)/2),sg=n=>(n>=0?'+':'')+n;
 let D,S;
-const blank=()=>({v:2,name:'',race:'human',flex:'str',base:{str:10,dex:10,con:10,int:10,wis:10,cha:10},arch:{},lv:Array.from({length:20},()=>({c:'',p:{},a:'',sk:{}})),al:'NeutralGood',deity:'',merge:'',sb:{},path:'',path2:'',m:Array.from({length:10},()=>({p:{}}))});
+const blank=()=>({v:2,name:'',race:'human',flex:'str',base:{str:10,dex:10,con:10,int:10,wis:10,cha:10},arch:{},lv:Array.from({length:20},()=>({c:'',p:{},a:'',sk:{}})),al:'NeutralGood',sub:'',bg:'',deity:'',merge:'',sb:{},path:'',path2:'',m:Array.from({length:10},()=>({p:{}}))});
 const save=()=>{try{localStorage.setItem('wotr-planner-v2',JSON.stringify(S))}catch(e){}};
 
 // ---------- names ----------
@@ -241,9 +241,11 @@ const svOf=(g,n)=>g==='Good'?2+Math.floor(n/2):Math.floor(n/3);
 function clsRow(c,n,ak){const C=D.cls[c];if(ak===undefined)ak=S.arch[c];const a=ak&&D.arch[ak]&&D.arch[ak].c===c?D.arch[ak]:null;const base=C.L.find(r=>r.l===n)||{l:n};const ar=a&&a.L.find(r=>r.l===n);return {row:ar?Object.assign({sp:base.sp,sa:base.sa},ar):base,a}}
 function newCtx(){return {feat:{},feature:new Set(),option:new Set(),arch:new Set(),ma:new Set(),sel:new Set(),cls:{},st:{},sk:{},skOn:false,bab:0,lvl:0,spA:0,spD:0}}
 function slotItems(sel){const s=D.sel[sel];if(!s)return {kind:'o',items:[]};return {kind:s.k,items:s.i,ig:s.ig}}
+function raceMods(){const sr=S.sub&&D.sub[S.sub];return sr&&sr.r===S.race&&Object.keys(sr.m).length?sr.m:D.races[S.race].m}
 function compute(stop){
- const ctx=newCtx(),L=[],optPicked=[];ctx.skOn=S.lv.some(l=>l.sk&&Object.values(l.sk).some(v=>v>0));const race=D.races[S.race];
- const stat=lvl=>{const o={};AB.forEach(a=>{o[a]=S.base[a]+(race.m[a]||0)+(race.m.any&&S.flex===a?race.m.any:0)});for(let j=4;j<=lvl;j+=4){const a=S.lv[j-1].a;if(a)o[a]+=1}return o};
+ const ctx=newCtx(),L=[],optPicked=[];{const B=S.bg&&D.bg[S.bg];if(B)B.ft.forEach(f=>ctx.feat[f]=(ctx.feat[f]||0)+1)}ctx.skOn=S.lv.some(l=>l.sk&&Object.values(l.sk).some(v=>v>0));const race=D.races[S.race];
+ const RM=raceMods();
+ const stat=lvl=>{const o={};AB.forEach(a=>{o[a]=S.base[a]+(RM[a]||0)+(RM.any&&S.flex===a?RM.any:0)});for(let j=4;j<=lvl;j+=4){const a=S.lv[j-1].a;if(a)o[a]+=1}return o};
  const addPick=(slot,v,info)=>{
   if(!v)return;const k=slot.kind;
   if(k==='f'){ctx.feat[v]=(ctx.feat[v]||0)+1}
@@ -434,13 +436,15 @@ function pageAl(){
 }
 // ----- attributes -----
 function pageAttr(){
- const i=cur.i,x=R.L[i],race=D.races[S.race];
- if(i===0){const left=ptsLeft();
+ const i=cur.i,x=R.L[i],race=D.races[S.race],RM=raceMods();
+ if(i===0){const left=ptsLeft();const subs=Object.entries(D.sub).filter(([k,s])=>s.r===S.race);const SR=S.sub&&D.sub[S.sub]&&D.sub[S.sub].r===S.race?D.sub[S.sub]:null;const B=S.bg&&D.bg[S.bg];const fm=m=>Object.entries(m).map(([a,v])=>a==='any'?'任选一项 +'+v:ABZ[a]+(v>0?' +':' ')+v).join('，');
   return `<div class="pg"><div class="box"><h3>选择种族</h3><div class="lst">${Object.entries(D.races).map(([k,r])=>`<button class="li${k===S.race?' on':''}" data-race="${k}">${esc(r.z)}</button>`).join('')}</div></div>
   <div class="det"><h2>${esc(race.z)}</h2><div class="en">${esc(race.e)}</div><div class="ds">${esc(race.d)}</div>
-  ${race.m.any?`<label class="meta">种族 +2 加在 <select id="flex" style="background:#f2ebdb;border:1px solid var(--pl);border-radius:3px;padding:3px 6px;color:var(--ink)">${AB.map(a=>`<option value="${a}"${a===S.flex?' selected':''}>${ABZ[a]}</option>`).join('')}</select></label>`:''}
+  ${subs.length?`<h4>血统</h4><div class="chips"><button class="chip${!SR?' on':''}" data-sub="">标准${esc(race.z)}</button>${subs.map(([k,s])=>`<button class="chip${S.sub===k?' on':''}" data-sub="${k}">${esc(s.z)}</button>`).join('')}</div><p class="meta">${SR?esc(SR.e)+' · ':''}属性调整：${fm(RM)}${SR&&Object.keys(SR.sk).length?' · 技能：'+Object.entries(SR.sk).map(([k,v])=>(SKZ[k]||k)+' +'+v).join('，'):''}${SR&&SR.w.length?' · 擅长武器：'+SR.w.join('、'):''}</p>`:''}
+  <h4>背景</h4><select id="bg" style="background:#f2ebdb;border:1px solid var(--pl);border-radius:3px;padding:4px 6px;color:var(--ink);width:100%"><option value="">未选背景</option>${Object.entries(D.bg).sort((a,b)=>a[1].g.localeCompare(b[1].g,'zh')).map(([k,b])=>`<option value="${k}"${k===S.bg?' selected':''}>${esc(b.g)} · ${esc(b.z)}</option>`).join('')}</select>${B?`<p class="meta">${esc(B.e)} · 本职技能：${B.cs.map(s=>SKZ[s]||s).join('、')||'—'}${B.w.length?' · 擅长武器：'+B.w.join('、'):''}${B.ft.length?' · 获得：'+B.ft.map(nm.feat).join('、'):''}</p>`:''}
+  ${RM.any?`<label class="meta">种族 +2 加在 <select id="flex" style="background:#f2ebdb;border:1px solid var(--pl);border-radius:3px;padding:3px 6px;color:var(--ink)">${AB.map(a=>`<option value="${a}"${a===S.flex?' selected':''}>${ABZ[a]}</option>`).join('')}</select></label>`:''}
   <hr><h4>属性点数购买 <span class="meta">（25 点）剩余 <b class="big" style="color:${left<0?'var(--red)':'var(--ok)'}">${left}</b></span></h4>
-  <table class="t"><tr><th>属性</th><th class="n">基础</th><th class="n"></th><th class="n">种族</th><th class="n">1 级</th><th class="n">调整</th></tr>${AB.map(a=>{const rm=(race.m[a]||0)+(race.m.any&&S.flex===a?race.m.any:0);const v=x.st[a];return `<tr><td>${ABZ[a]}</td><td class="n">${S.base[a]}</td><td class="n"><button class="pm" data-ab="${a}" data-d="-1"${S.base[a]<=7?' disabled':''} aria-label="${ABZ[a]}减">−</button> <button class="pm" data-ab="${a}" data-d="1"${S.base[a]>=18?' disabled':''} aria-label="${ABZ[a]}加">+</button></td><td class="n">${rm?sg(rm):''}</td><td class="n"><b>${v}</b></td><td class="n">${sg(mod(v))}</td></tr>`}).join('')}</table>
+  <table class="t"><tr><th>属性</th><th class="n">基础</th><th class="n"></th><th class="n">种族</th><th class="n">1 级</th><th class="n">调整</th></tr>${AB.map(a=>{const rm=(RM[a]||0)+(RM.any&&S.flex===a?RM.any:0);const v=x.st[a];return `<tr><td>${ABZ[a]}</td><td class="n">${S.base[a]}</td><td class="n"><button class="pm" data-ab="${a}" data-d="-1"${S.base[a]<=7?' disabled':''} aria-label="${ABZ[a]}减">−</button> <button class="pm" data-ab="${a}" data-d="1"${S.base[a]>=18?' disabled':''} aria-label="${ABZ[a]}加">+</button></td><td class="n">${rm?sg(rm):''}</td><td class="n"><b>${v}</b></td><td class="n">${sg(mod(v))}</td></tr>`}).join('')}</table>
   <p class="meta">每点花费：8=−2 … 14=5，15=7，16=10，17=13，18=17。</p>
   <p class="meta">角色名 <input id="cname" value="${esc(S.name)}" placeholder="指挥官" style="background:#f2ebdb;border:1px solid var(--pl);border-radius:3px;padding:3px 6px;color:var(--ink)"></p></div></div>`}
  const a=S.lv[i].a;
@@ -576,7 +580,8 @@ document.addEventListener('click',ev2=>{
  if(d.cls){const L=S.lv[cur.i];if(L.c!==d.cls){L.c=d.cls;Object.keys(L.p).forEach(k=>{if(k!=='g'&&!k.startsWith('r'))delete L.p[k]});L.sk={}}gcol=0;foc=null;render();return}
  if(d.arch!==undefined){const [c,a]=d.arch.split('|');if(a)S.arch[c]=a;else delete S.arch[c];render();return}
  if(d.act==='clrcls'){S.lv[cur.i]={c:'',p:{},a:S.lv[cur.i].a,sk:{}};render();return}
- if(d.race){S.race=d.race;render();return}
+ if(d.race){S.race=d.race;S.sub='';render();return}
+ if(d.sub!==undefined){S.sub=d.sub;render();return}
  if(d.ab){const v=S.base[d.ab]+ +d.d;if(v>=7&&v<=18){S.base[d.ab]=v;render()}return}
  if(d.asi){S.lv[cur.i].a=d.asi;render();return}
  if(d.sk){const sk=S.lv[cur.i].sk||(S.lv[cur.i].sk={});sk[d.sk]=Math.max(0,(sk[d.sk]||0)+ +d.d);if(!sk[d.sk])delete sk[d.sk];render();return}
@@ -602,6 +607,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='ok'){onlyOk=t.checked;renderPage()}
  else if(t.id==='cat'){cat=t.value;renderPage()}
  else if(t.id==='flex'){S.flex=t.value;render()}
+ else if(t.id==='bg'){S.bg=t.value;render()}
  else if(t.id==='preset'&&t.value){applyPreset(PRE[t.value]);S.lv.forEach(l=>l.sk=l.sk||{});t.value='';go(0,'cls')}});
 
 fetch('data.json').then(r=>r.json()).then(d=>{
